@@ -964,43 +964,56 @@ async function loadAchatsTypes() {
             </div>
         `;
         
-        // Charger les types depuis l'API
-        const response = await apiCall('/master_data.php');
-        console.log('📋 Réponse API types:', response);
-        
-        if (!response || !response.success) {
-            console.error('❌ Erreur API master_data:', response);
+        // Charger les types depuis l'API (utilise fetch directement)
+        try {
+            const response = await fetch('api/master_data.php');
+            console.log('📋 Réponse API types:', response);
+            
+            if (!response.ok) {
+                throw new Error(`Erreur HTTP: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            console.log('📋 Données reçues:', data);
+            
+            if (!data.success) {
+                throw new Error(data.error || 'Erreur inconnue');
+            }
+            
+            const types = data.data || [];
+            console.log('✅ Types reçus:', types.length, 'éléments');
+            
+            if (types.length === 0) {
+                // Afficher le message "aucun type"
+                document.getElementById('no-types-message').classList.remove('hidden');
+                typesList.innerHTML = '';
+                return;
+            }
+            
+            // Masquer le message "aucun type"
+            document.getElementById('no-types-message').classList.add('hidden');
+            
+            // Générer le HTML pour chaque type
+            const typesHtml = types.map(type => generateTypeCard(type)).join('');
+            typesList.innerHTML = typesHtml;
+            
+            console.log('✅ Affichage des types mis à jour');
+            
+        } catch (apiError) {
+            console.error('❌ Erreur API master_data:', apiError);
             typesList.innerHTML = `
                 <div class="col-span-full text-center py-8 text-red-500">
                     <i class="fas fa-exclamation-triangle text-2xl mb-2"></i>
                     <p>Erreur lors du chargement des types</p>
-                    <p class="text-sm text-gray-500 mt-1">${response?.error || 'Erreur inconnue'}</p>
+                    <p class="text-sm text-gray-500 mt-1">${apiError.message}</p>
                 </div>
             `;
             return;
         }
         
-        const types = response.data || [];
-        console.log('✅ Types reçus:', types.length, 'éléments');
-        
-        if (types.length === 0) {
-            // Afficher le message "aucun type"
-            document.getElementById('no-types-message').classList.remove('hidden');
-            typesList.innerHTML = '';
-            return;
-        }
-        
-        // Masquer le message "aucun type"
-        document.getElementById('no-types-message').classList.add('hidden');
-        
-        // Générer le HTML pour chaque type
-        const typesHtml = types.map(type => generateTypeCard(type)).join('');
-        typesList.innerHTML = typesHtml;
-        
-        console.log('✅ Affichage des types mis à jour');
-        
     } catch (error) {
         console.error('❌ Erreur lors du chargement des types:', error);
+        console.error('Stack trace:', error.stack);
         
         const typesList = document.getElementById('types-list');
         if (typesList) {
@@ -1009,6 +1022,9 @@ async function loadAchatsTypes() {
                     <i class="fas fa-exclamation-triangle text-2xl mb-2"></i>
                     <p>Erreur de connexion</p>
                     <p class="text-sm text-gray-500 mt-1">${error.message}</p>
+                    <button onclick="loadAchatsTypes()" class="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
+                        <i class="fas fa-redo mr-2"></i>Réessayer
+                    </button>
                 </div>
             `;
         }
@@ -1021,12 +1037,19 @@ async function loadAchatsTypes() {
  * @returns {string} HTML de la carte
  */
 function generateTypeCard(type) {
+    // Formater le solde en euros
     const solde = parseFloat(type.solde || 0);
-    const soldeFormatted = solde.toLocaleString('fr-FR', {
+    const soldeFormatted = new Intl.NumberFormat('fr-FR', {
         style: 'currency',
-        currency: 'EUR',
-        minimumFractionDigits: 2
-    });
+        currency: 'EUR'
+    }).format(solde);
+    
+    // Utiliser sanitizeHTML si disponible, sinon échappement simple
+    const sanitize = (typeof sanitizeHTML === 'function') ? sanitizeHTML : (str) => {
+        const div = document.createElement('div');
+        div.textContent = String(str || '');
+        return div.innerHTML;
+    };
     
     const icone = type.iconeii || type.icone || 'fas fa-layer-group';
     const couleur = type.couleur || '#3B82F6';
@@ -1034,23 +1057,25 @@ function generateTypeCard(type) {
     const code = type.code || '';
     
     return `
-        <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 overflow-hidden group">
+        <div class="type-card bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden cursor-pointer" 
+             onclick="viewTypeDetails('${type.id}')">
+            
             <!-- En-tête avec icône et code -->
-            <div class="p-6 pb-4" style="background: linear-gradient(135deg, ${couleur}20, ${couleur}10);">
+            <div class="p-6 pb-4" style="background: linear-gradient(135deg, ${couleur}15, ${couleur}05);">
                 <div class="flex items-start justify-between">
                     <div class="flex items-center space-x-4">
-                        <div class="p-3 rounded-xl" style="background-color: ${couleur}; color: white;">
+                        <div class="p-3 rounded-xl shadow-lg" style="background-color: ${couleur}; color: white;">
                             <i class="${icone} text-xl"></i>
                         </div>
                         <div>
-                            <h3 class="text-lg font-semibold text-gray-900 group-hover:text-gray-700">
-                                ${sanitizeHTML(type.nom)}
+                            <h3 class="text-lg font-semibold text-gray-900">
+                                ${sanitize(type.nom)}
                             </h3>
-                            ${code ? `<p class="text-sm text-gray-500">Code: ${sanitizeHTML(code)}</p>` : ''}
+                            <p class="text-sm text-gray-500">${sanitize(code)}</p>
                         </div>
                     </div>
                     <div class="text-right">
-                        <div class="text-2xl font-bold" style="color: ${couleur};">
+                        <div class="text-xl font-bold" style="color: ${couleur};">
                             ${soldeFormatted}
                         </div>
                         <div class="text-xs text-gray-500">Solde</div>
@@ -1061,34 +1086,20 @@ function generateTypeCard(type) {
             <!-- Contenu de la carte -->
             <div class="p-6 pt-4">
                 <p class="text-gray-600 text-sm mb-4 line-clamp-2">
-                    ${sanitizeHTML(description)}
+                    ${sanitize(description)}
                 </p>
                 
-                <!-- Actions -->
+                <!-- Footer avec statut -->
                 <div class="flex items-center justify-between">
-                    <div class="flex items-center space-x-2">
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium" 
-                              style="background-color: ${couleur}20; color: ${couleur};">
-                            Type ${type.idtype}
-                        </span>
-                    </div>
-                    <div class="flex space-x-2">
-                        <button onclick="viewTypeDetails('${type.id}')" 
-                                class="text-gray-400 hover:text-gray-600 transition-colors"
-                                title="Voir les détails">
-                            <i class="fas fa-eye"></i>
-                        </button>
-                        <button onclick="editType('${type.id}')" 
-                                class="text-blue-400 hover:text-blue-600 transition-colors"
-                                title="Modifier">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                    </div>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium" 
+                          style="background-color: ${couleur}20; color: ${couleur};">
+                        Type ${type.idtype}
+                    </span>
+                    <span class="inline-flex items-center px-2 py-1 bg-green-100 text-green-800 text-xs font-medium rounded-full">
+                        <i class="fas fa-check mr-1"></i>Actif
+                    </span>
                 </div>
             </div>
-            
-            <!-- Indicateur de clic -->
-            <div class="absolute inset-0 border-2 border-transparent group-hover:border-blue-200 rounded-xl transition-all duration-300 pointer-events-none"></div>
         </div>
     `;
 }

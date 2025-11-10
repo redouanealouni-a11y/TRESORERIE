@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maquette Fonctionnelle - Onglet Types</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .type-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .type-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border-color: #e5e7eb;
+        }
+        .type-card:active {
+            transform: translateY(-2px);
+        }
+        .loading-spinner {
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .text-shadow {
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen p-8">
+    <div class="max-w-7xl mx-auto">
+        
+        <!-- En-tête -->
+        <div class="mb-8 text-center">
+            <h1 class="text-4xl font-bold text-gray-900 mb-4">🏷️ Maquette Fonctionnelle - Onglet Types</h1>
+            <p class="text-lg text-gray-600">Interface pour afficher master_data (idtype = 1) sous forme de cartes</p>
+        </div>
+
+        <!-- Section d'onglets simulée -->
+        <div class="bg-white rounded-2xl shadow-xl p-6 mb-8">
+            
+            <!-- Onglets -->
+            <div class="flex space-x-1 mb-6 border-b border-gray-200">
+                <button class="px-4 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 border-b-2 border-transparent">
+                    <i class="fas fa-tachometer-alt mr-2"></i>Vue d'ensemble
+                </button>
+                <button class="px-4 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 border-b-2 border-transparent">
+                    <i class="fas fa-file-invoice mr-2"></i>Enregistrements
+                </button>
+                <button class="px-4 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 border-b-2 border-transparent">
+                    <i class="fas fa-tags mr-2"></i>Catégories
+                </button>
+                <button class="px-4 py-3 text-lg font-semibold text-blue-600 border-b-2 border-blue-600">
+                    <i class="fas fa-layer-group mr-2"></i>Types
+                </button>
+                <button class="px-4 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 border-b-2 border-transparent">
+                    <i class="fas fa-chart-bar mr-2"></i>Rapports
+                </button>
+            </div>
+
+            <!-- Header de l'onglet Types -->
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-900">Gestion des Types d'Achats</h2>
+                <div class="flex space-x-3">
+                    <button onclick="loadTypes()" class="px-4 py-2 text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
+                        <i class="fas fa-sync-alt mr-2"></i>Actualiser
+                    </button>
+                </div>
+            </div>
+
+            <!-- Contenu des types -->
+            <div id="types-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Loading state -->
+                <div class="col-span-full text-center py-12" id="loading">
+                    <div class="inline-flex items-center px-4 py-2">
+                        <i class="fas fa-spinner loading-spinner text-2xl text-blue-600 mr-3"></i>
+                        <span class="text-gray-600">Chargement des types...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Message d'erreur -->
+            <div class="hidden text-center py-12 bg-red-50 rounded-lg border-2 border-dashed border-red-300" id="error-message">
+                <i class="fas fa-exclamation-triangle text-4xl text-red-400 mb-4"></i>
+                <h3 class="text-lg font-medium text-red-800 mb-2">Erreur de chargement</h3>
+                <p class="text-red-600 mb-4">Impossible de charger les types depuis la base de données</p>
+                <button onclick="loadTypes()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors">
+                    <i class="fas fa-redo mr-2"></i>Réessayer
+                </button>
+            </div>
+
+            <!-- Message vide -->
+            <div class="hidden text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300" id="empty-message">
+                <i class="fas fa-layer-group text-4xl text-gray-400 mb-4"></i>
+                <h3 class="text-lg font-medium text-gray-900 mb-2">Aucun type configuré</h3>
+                <p class="text-gray-500">Ajoutez des types dans master_data avec idtype = 1</p>
+            </div>
+        </div>
+
+        <!-- Données de test et information -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4">📋 Données de Test</h3>
+                <div class="space-y-3 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Types configurés :</span>
+                        <span class="font-semibold text-gray-900">5 types</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Filtre :</span>
+                        <span class="font-semibold text-blue-600">idtype = 1</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Total soldes :</span>
+                        <span class="font-semibold text-green-600">20 496,50 €</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4">🔧 Fonctionnalités</h3>
+                <ul class="text-sm text-gray-600 space-y-2">
+                    <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i>Affichage en cartes modernes</li>
+                    <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i>Soldes formatés en euros</li>
+                    <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i>Icônes et couleurs dynamiques</li>
+                    <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i>Cartes cliquables</li>
+                    <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i>Design responsive</li>
+                    <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i>Gestion d'erreurs</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Données de simulation (remplacer par un vrai appel API)
+        const mockTypesData = [
+            {
+                id: 'type-1',
+                idtype: 1,
+                code: 'FOURN-001',
+                nom: 'Fournitures de Bureau',
+                description: 'Papier, stylos, classeurs et fournitures administratives',
+                iconeii: 'fas fa-briefcase',
+                couleur: '#3B82F6',
+                solde: 2500.75
+            },
+            {
+                id: 'type-2',
+                idtype: 1,
+                code: 'EQUIP-001',
+                nom: 'Équipement Informatique',
+                description: 'Ordinateurs, imprimantes, logiciels et matériel informatique',
+                iconeii: 'fas fa-laptop',
+                couleur: '#10B981',
+                solde: 15420.00
+            },
+            {
+                id: 'type-3',
+                idtype: 1,
+                code: 'MAINT-001',
+                nom: 'Maintenance et Réparation',
+                description: 'Services de maintenance, réparation et entretien',
+                iconeii: 'fas fa-tools',
+                couleur: '#F59E0B',
+                solde: 875.50
+            },
+            {
+                id: 'type-4',
+                idtype: 1,
+                code: 'TRANSP-001',
+                nom: 'Transport et Déplacement',
+                description: 'Carburant, transport public, frais de déplacement',
+                iconeii: 'fas fa-car',
+                couleur: '#EF4444',
+                solde: 1250.00
+            },
+            {
+                id: 'type-5',
+                idtype: 1,
+                code: 'COMM-001',
+                nom: 'Communication',
+                description: 'Téléphonie, internet, abonnements et communication',
+                iconeii: 'fas fa-phone',
+                couleur: '#8B5CF6',
+                solde: 450.25
+            }
+        ];
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('fr-FR', {
+                style: 'currency',
+                currency: 'EUR',
+                minimumFractionDigits: 2
+            }).format(amount);
+        }
+
+        function generateTypeCard(type) {
+            return `
+                <div class="type-card bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden" onclick="showTypeDetails('${type.id}')">
+                    <!-- En-tête avec icône et couleur -->
+                    <div class="p-6 pb-4" style="background: linear-gradient(135deg, ${type.couleur}15, ${type.couleur}05);">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-center space-x-4">
+                                <div class="p-4 rounded-xl shadow-lg" style="background-color: ${type.couleur}; color: white;">
+                                    <i class="${type.iconeii} text-2xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="text-lg font-bold text-gray-900 text-shadow">${type.nom}</h3>
+                                    <p class="text-sm text-gray-500 font-medium">${type.code}</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-2xl font-bold text-shadow" style="color: ${type.couleur};">
+                                    ${formatCurrency(type.solde)}
+                                </div>
+                                <div class="text-xs text-gray-500">Solde</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Contenu -->
+                    <div class="p-6 pt-0">
+                        <p class="text-gray-600 text-sm mb-4 line-clamp-2 leading-relaxed">
+                            ${type.description}
+                        </p>
+                        
+                        <!-- Footer avec statut -->
+                        <div class="flex items-center justify-between">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold" 
+                                  style="background-color: ${type.couleur}20; color: ${type.couleur};">
+                                Type ${type.idtype}
+                            </span>
+                            <div class="flex space-x-2">
+                                <span class="inline-flex items-center px-2 py-1 bg-green-100 text-green-800 text-xs font-medium rounded-full">
+                                    <i class="fas fa-check mr-1"></i>Actif
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showTypeDetails(typeId) {
+            const type = mockTypesData.find(t => t.id === typeId);
+            if (type) {
+                alert(`Détails du type:\n\nNom: ${type.nom}\nCode: ${type.code}\nSolde: ${formatCurrency(type.solde)}\nDescription: ${type.description}\n\n(À implémenter: modal détaillée ou page de détails)`);
+            }
+        }
+
+        async function loadTypes() {
+            // Simuler un délai de chargement
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('error-message').classList.add('hidden');
+            document.getElementById('empty-message').classList.add('hidden');
+            
+            // Cacher les messages
+            const container = document.getElementById('types-container');
+            container.innerHTML = '';
+            
+            try {
+                // Simuler un appel API
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // Masquer le loading
+                document.getElementById('loading').classList.add('hidden');
+                
+                // Afficher les types
+                const typesHtml = mockTypesData.map(generateTypeCard).join('');
+                container.innerHTML = typesHtml;
+                
+                console.log('✅ Types chargés:', mockTypesData.length);
+                
+            } catch (error) {
+                console.error('❌ Erreur:', error);
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('error-message').classList.remove('hidden');
+            }
+        }
+
+        // Charger les types au démarrage
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTypes();
+        });
+    </script>
+</body>
+</html>

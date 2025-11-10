@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test - Onglet Types</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .type-card { transition: all 0.3s ease; cursor: pointer; }
+        .type-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+        .loading { animation: spin 1s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-gray-50 p-8">
+    <div class="max-w-4xl mx-auto">
+        
+        <h1 class="text-3xl font-bold text-center mb-8">🧪 Test de Validation - Onglet Types</h1>
+        
+        <!-- Test Controls -->
+        <div class="bg-white rounded-lg shadow p-6 mb-6">
+            <h2 class="text-xl font-bold mb-4">Tests de Fonctionnement</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button onclick="testAPI()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                    <i class="fas fa-plug mr-2"></i>Test API
+                </button>
+                <button onclick="testDisplay()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">
+                    <i class="fas fa-eye mr-2"></i>Test Affichage
+                </button>
+                <button onclick="clearResults()" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700">
+                    <i class="fas fa-trash mr-2"></i>Effacer
+                </button>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div id="results" class="space-y-4"></div>
+        
+        <!-- Demo Section -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-xl font-bold mb-4">Demo en Direct</h2>
+            <button onclick="loadDemoTypes()" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700">
+                <i class="fas fa-play mr-2"></i>Lancer Demo
+            </button>
+            
+            <div id="demo-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6"></div>
+        </div>
+    </div>
+
+    <script>
+        function addResult(title, content, type = 'info') {
+            const results = document.getElementById('results');
+            const colors = {
+                success: 'bg-green-50 border-green-200 text-green-800',
+                error: 'bg-red-50 border-red-200 text-red-800',
+                warning: 'bg-yellow-50 border-yellow-200 text-yellow-800',
+                info: 'bg-blue-50 border-blue-200 text-blue-800'
+            };
+            
+            const result = document.createElement('div');
+            result.className = `border-l-4 p-4 rounded-r ${colors[type]}`;
+            result.innerHTML = `
+                <h3 class="font-bold">${title}</h3>
+                <div class="mt-2 text-sm">${content}</div>
+            `;
+            
+            results.appendChild(result);
+        }
+
+        async function testAPI() {
+            addResult('Test API', 'Test de l\'API master_data...', 'info');
+            
+            try {
+                const response = await fetch('api/master_data_test.php');
+                const text = await response.text();
+                
+                addResult('Réponse API', `<pre class="text-xs bg-gray-100 p-2 rounded">${text}</pre>`, 'success');
+                
+            } catch (error) {
+                addResult('Erreur API', `Erreur: ${error.message}`, 'error');
+            }
+        }
+
+        function testDisplay() {
+            const demoData = [
+                {
+                    id: 'demo-1',
+                    nom: 'Fournitures Bureau',
+                    code: 'FOURN-001',
+                    description: 'Papier, stylos, classeurs',
+                    iconeii: 'fas fa-briefcase',
+                    couleur: '#3B82F6',
+                    solde: 2500.75,
+                    idtype: 1
+                },
+                {
+                    id: 'demo-2',
+                    nom: 'Matériel Informatique',
+                    code: 'INFO-001',
+                    description: 'Ordinateurs, imprimantes',
+                    iconeii: 'fas fa-laptop',
+                    couleur: '#10B981',
+                    solde: 15420.00,
+                    idtype: 1
+                }
+            ];
+            
+            addResult('Test Affichage', 'Affichage des types en simulation...', 'info');
+            
+            const container = document.getElementById('demo-container');
+            container.innerHTML = demoData.map(type => generateTypeCard(type)).join('');
+            
+            addResult('Affichage Réussi', `${demoData.length} types affichés`, 'success');
+        }
+
+        function generateTypeCard(type) {
+            const soldeFormatted = new Intl.NumberFormat('fr-FR', {
+                style: 'currency',
+                currency: 'EUR'
+            }).format(type.solde);
+            
+            return `
+                <div class="type-card bg-white rounded-lg shadow border border-gray-200 p-4">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="flex items-center space-x-3">
+                            <div class="p-2 rounded-lg" style="background-color: ${type.couleur}; color: white;">
+                                <i class="${type.iconeii}"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold">${type.nom}</h3>
+                                <p class="text-sm text-gray-500">${type.code}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-bold" style="color: ${type.couleur};">${soldeFormatted}</div>
+                            <div class="text-xs text-gray-500">Solde</div>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-2">${type.description}</p>
+                    <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium" 
+                          style="background-color: ${type.couleur}20; color: ${type.couleur};">
+                        Type ${type.idtype}
+                    </span>
+                </div>
+            `;
+        }
+
+        function loadDemoTypes() {
+            testDisplay();
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('demo-container').innerHTML = '';
+        }
+
+        // Auto-test au chargement
+        document.addEventListener('DOMContentLoaded', function() {
+            addResult('Système Prêt', 'Tests disponibles - Cliquez sur les boutons ci-dessus', 'info');
+        });
+    </script>
+</body>
+</html>
