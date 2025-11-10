@@ -2,17 +2,41 @@
 /**
  * API Endpoint pour la table master_data
  * Récupère les types d'achats (idtype = 1)
+ * Version sécurisée avec gestion d'erreurs robuste
  */
 
-require_once '../config/config.php';
-require_once '../includes/helpers.php';
-require_once '../classes/Database.php';
+// Configuration d'erreur
+if (defined('APP_DEBUG') && APP_DEBUG === false) {
+    error_reporting(0);
+    ini_set('display_errors', 0);
+} else {
+    error_reporting(E_ALL);
+    ini_set('display_errors', 1);
+}
 
-// Headers CORS et JSON
+// Chemins absolus pour éviter les problèmes de résolution
+$base_dir = dirname(__DIR__);
+
+try {
+    require_once $base_dir . '/config/config.php';
+    require_once $base_dir . '/includes/helpers.php';
+    require_once $base_dir . '/classes/Database.php';
+} catch (Exception $e) {
+    http_response_code(500);
+    echo json_encode([
+        'success' => false,
+        'error' => 'Configuration manquante',
+        'timestamp' => date('Y-m-d H:i:s')
+    ], JSON_UNESCAPED_UNICODE);
+    exit();
+}
+
+// Headers CORS améliorés
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
+header('Access-Control-Allow-Headers: Content-Type, X-Requested-With');
+header('Cache-Control: no-cache, no-store, must-revalidate');
 
 // Gérer les requêtes OPTIONS (CORS preflight)
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
