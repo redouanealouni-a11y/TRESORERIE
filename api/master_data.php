@@ -5,6 +5,7 @@
  */
 
 require_once '../config/config.php';
+require_once '../includes/helpers.php';
 require_once '../classes/Database.php';
 
 // Headers CORS et JSON
