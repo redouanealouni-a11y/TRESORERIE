@@ -1,65 +1,70 @@
 <?php
-/**
- * API Endpoint pour la table master_data
- * Récupère les types d'achats (idtype = 1)
- * Version sécurisée avec gestion d'erreurs robuste
- */
 
-// Configuration d'erreur
-if (defined('APP_DEBUG') && APP_DEBUG === false) {
-    error_reporting(0);
-    ini_set('display_errors', 0);
-} else {
-    error_reporting(E_ALL);
-    ini_set('display_errors', 1);
+// ✅ SOLUTION: Bufferiser la sortie pour nettoyer tout HTML inattendu
+ob_start();
+
+// ✅ SOLUTION: Supprimer les erreurs affichées (évite HTML dans JSON)
+ini_set('display_errors', 0);
+ini_set('log_errors', 1);
+error_reporting(E_ALL);
+
+// ✅ SOLUTION: Définir ALLOWED_ORIGIN si non défini
+if (!defined('ALLOWED_ORIGIN')) {
+    define('ALLOWED_ORIGIN', '*'); 
 }
 
-// Chemins absolus pour éviter les problèmes de résolution
-$base_dir = dirname(__DIR__);
+require_once __DIR__ . '/../config/database.php';
 
-try {
-    require_once $base_dir . '/config/config.php';
-    require_once $base_dir . '/includes/helpers.php';
-    require_once $base_dir . '/classes/Database.php';
-} catch (Exception $e) {
-    http_response_code(500);
-    echo json_encode([
-        'success' => false,
-        'error' => 'Configuration manquante',
-        'timestamp' => date('Y-m-d H:i:s')
-    ], JSON_UNESCAPED_UNICODE);
-    exit();
+// ✅ SOLUTION: Fonctions utilitaires pour handleError et jsonResponse
+if (!function_exists('handleError')) {
+    function handleError($message, $statusCode = 400) {
+        if (ob_get_level()) ob_clean(); // Nettoie buffer
+        http_response_code($statusCode);
+        header('Content-Type: application/json; charset=utf-8'); 
+        echo json_encode([
+            'success' => false,
+            'error' => true,
+            'message' => $message
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
 }
 
-// Headers CORS améliorés
-header('Content-Type: application/json; charset=utf-8');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, X-Requested-With');
-header('Cache-Control: no-cache, no-store, must-revalidate');
+if (!function_exists('jsonResponse')) {
+    function jsonResponse($data) {
+        if (ob_get_level()) ob_clean(); // Nettoie buffer
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($data, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+}
 
-// Gérer les requêtes OPTIONS (CORS preflight)
+if (php_sapi_name() !== 'cli') {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Access-Control-Allow-Origin: ' . ALLOWED_ORIGIN);
+    header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
+    header('Access-Control-Allow-Headers: Content-Type, X-Requested-With, Authorization');
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
-    exit();
+    exit(0);
 }
 
 try {
-    // Vérifier la méthode HTTP
-    if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
-        throw new Exception('Méthode non autorisée', 405);
-    }
-
-    // Connexion à la base de données
-    $database = new Database();
-    $db = $database->getConnection();
+    $db = Database::getInstance();
+    $method = $_SERVER['REQUEST_METHOD'];
     
-    if (!$db) {
-        throw new Exception('Erreur de connexion à la base de données', 500);
-    }
-
-    // Construire la requête SQL pour récupérer les types (idtype = 1)
-    $sql = "SELECT 
+    // Debug: log des paramètres reçus
+    error_log("🔍 API types: method={$method}, action=" . ($_GET['action'] ?? 'null'));
+    
+    // GET /api/master_data - Récupérer tous les types d'achats (idtype = 1)
+    if ($method === 'GET' && (!isset($_GET['action']) || $_GET['action'] === null)) {
+        $includeInactive = $_GET['include_inactive'] ?? false;
+        
+        $whereClause = $includeInactive ? "idtype = 1" : "idtype = 1 AND (actif IS NULL OR actif = true)";
+        
+        $types = $db->fetchAll(
+            "SELECT 
                 id,
                 idtype,
                 code,
@@ -74,55 +79,83 @@ try {
                 icone,
                 solde
             FROM master_data 
-            WHERE idtype = :idtype 
-            AND (actif IS NULL OR actif = true)
-            ORDER BY ordre_affichage ASC, nom ASC";
+            WHERE {$whereClause}
+            ORDER BY ordre_affichage ASC, nom ASC"
+        );
+
+        // Formater les données pour l'affichage (même format que categories)
+        $formatted_types = array_map(function($type) {
+            return [
+                'id' => $type['id'],
+                'idtype' => (int)$type['idtype'],
+                'code' => $type['code'] ?: '',
+                'nom' => $type['nom'] ?: '',
+                'description' => $type['description'] ?: '',
+                'iconeii' => $type['iconeii'] ?: '',
+                'couleur' => $type['couleur'] ?: '#3B82F6', // Couleur par défaut
+                'actif' => (bool)($type['actif'] ?? true),
+                'ordre_affichage' => (int)($type['ordre_affichage'] ?? 0),
+                'created_at' => $type['created_at'],
+                'updated_at' => $type['updated_at'],
+                'icone' => $type['icone'] ?: '',
+                'solde' => (float)($type['solde'] ?: 0.00)
+            ];
+        }, $types);
+
+        jsonResponse([
+            'success' => true,
+            'data' => $formatted_types,
+            'count' => count($formatted_types),
+            'total' => count($formatted_types)
+        ]);
+    }
     
-    $stmt = $db->prepare($sql);
-    $stmt->bindValue(':idtype', 1, PDO::PARAM_INT);
-    $stmt->execute();
+    // GET /api/master_data?id={id} - Récupérer un type par ID
+    elseif ($method === 'GET' && isset($_GET['id'])) {
+        $id = $_GET['id'];
+        
+        // Validation de l'ID
+        if (empty($id) || $id === 'undefined' || $id === 'null') {
+            handleError('ID du type requis et valide', 400);
+        }
+        
+        if (!is_numeric($id) || intval($id) <= 0) {
+            handleError('ID doit être un nombre positif', 400);
+        }
+        
+        $type = $db->fetchOne(
+            "SELECT 
+                id,
+                idtype,
+                code,
+                nom,
+                description,
+                iconeii,
+                couleur,
+                actif,
+                ordre_affichage,
+                created_at,
+                updated_at,
+                icone,
+                solde
+            FROM master_data 
+            WHERE id = ? AND idtype = 1",
+            [intval($id)]
+        );
+
+        if (!$type) {
+            handleError('Type non trouvé avec ID: ' . $id, 404);
+        }
+
+        jsonResponse(['success' => true, 'data' => $type]);
+    }
     
-    $types = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    
-    // Formater les données pour l'affichage
-    $formatted_types = array_map(function($type) {
-        return [
-            'id' => $type['id'],
-            'idtype' => (int)$type['idtype'],
-            'code' => $type['code'] ?: '',
-            'nom' => $type['nom'] ?: '',
-            'description' => $type['description'] ?: '',
-            'iconeii' => $type['iconeii'] ?: '',
-            'couleur' => $type['couleur'] ?: '#3B82F6', // Couleur par défaut
-            'actif' => (bool)$type['actif'],
-            'ordre_affichage' => (int)$type['ordre_affichage'],
-            'created_at' => $type['created_at'],
-            'updated_at' => $type['updated_at'],
-            'icone' => $type['icone'] ?: '',
-            'solde' => (float)$type['solde'] ?: 0.00
-        ];
-    }, $types);
-    
-    // Réponse de succès
-    echo json_encode([
-        'success' => true,
-        'data' => $formatted_types,
-        'total' => count($formatted_types),
-        'timestamp' => date('Y-m-d H:i:s')
-    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-    
+    else {
+        handleError('Action non supportée. Utilisez GET pour récupérer les types', 405);
+    }
+
 } catch (Exception $e) {
-    $error_code = $e->getCode() ?: 500;
-    $error_message = $e->getMessage();
-    
-    // Logger l'erreur (optionnel)
-    error_log("API master_data error: " . $error_message);
-    
-    http_response_code($error_code);
-    echo json_encode([
-        'success' => false,
-        'error' => $error_message,
-        'timestamp' => date('Y-m-d H:i:s')
-    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+    error_log('Erreur API Types: ' . $e->getMessage());
+    handleError('Erreur serveur interne: ' . $e->getMessage(), 500);
 }
 ?>
