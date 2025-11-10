@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test UUID Catégories API - Validation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            padding: 30px;
+        }
+        
+        .test-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .test-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .test-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .input-group label {
+            font-weight: 600;
+            color: #34495e;
+        }
+        
+        .input-group input {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus {
+            border-color: #4CAF50;
+            outline: none;
+        }
+        
+        .test-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+        
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .results {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .result-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            border-left: 4px solid #007bff;
+        }
+        
+        .result-item.success {
+            background: #d4edda;
+            border-left-color: #28a745;
+            color: #155724;
+        }
+        
+        .result-item.error {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+            color: #721c24;
+        }
+        
+        .result-item.info {
+            background: #d1ecf1;
+            border-left-color: #17a2b8;
+            color: #0c5460;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-indicator.success { background: #28a745; }
+        .status-indicator.error { background: #dc3545; }
+        .status-indicator.warning { background: #ffc107; }
+        
+        .sample-uuid {
+            background: #e9ecef;
+            padding: 5px 8px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+        
+        .instructions {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .instructions h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            margin-left: 20px;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 Test UUID Catégories API</h1>
+            <p>Validation complète des corrections pour l'UUID dans categories.php</p>
+        </div>
+        
+        <div class="test-grid">
+            <!-- Section GET Tests -->
+            <div class="test-section">
+                <h3>🔍 Test GET par ID</h3>
+                <div class="instructions">
+                    <h4>Instructions :</h4>
+                    <ul>
+                        <li>Utilisez l'UUID exemple ou entrez un UUID valide</li>
+                        <li>Ou utilisez un ID entier existant</li>
+                    </ul>
+                </div>
+                <form class="test-form" onsubmit="testGetCategory(event)">
+                    <div class="input-group">
+                        <label>ID de la catégorie :</label>
+                        <input type="text" id="getCategoryId" 
+                               value="b9e388b0-7af3-4bc6-8906-0c5b09202ca9" 
+                               placeholder="UUID ou entier">
+                        <small>Exemples: <span class="sample-uuid">b9e388b0-7af3-4bc6-8906-0c5b09202ca9</span> ou <code>1</code></small>
+                    </div>
+                    <div class="test-buttons">
+                        <button type="submit" class="btn btn-primary">🔍 Récupérer</button>
+                        <button type="button" class="btn btn-secondary" onclick="clearResults('getResults')">🗑️ Effacer</button>
+                    </div>
+                </form>
+                <div id="getResults" class="results"></div>
+            </div>
+            
+            <!-- Section PUT Tests -->
+            <div class="test-section">
+                <h3>✏️ Test PUT (Modification)</h3>
+                <div class="instructions">
+                    <h4>Instructions :</h4>
+                    <ul>
+                        <li>Entrez un UUID ou ID entier valide</li>
+                        <li>Modifiez le nom et/ou code</li>
+                    </ul>
+                </div>
+                <form class="test-form" onsubmit="testPutCategory(event)">
+                    <div class="input-group">
+                        <label>ID de la catégorie :</label>
+                        <input type="text" id="putCategoryId" 
+                               value="b9e388b0-7af3-4bc6-8906-0c5b09202ca9" 
+                               placeholder="UUID ou entier">
+                    </div>
+                    <div class="input-group">
+                        <label>Nouveau nom :</label>
+                        <input type="text" id="putCategoryName" 
+                               value="Catégorie Test Modifiée" 
+                               placeholder="Nom de la catégorie">
+                    </div>
+                    <div class="input-group">
+                        <label>Nouveau code :</label>
+                        <input type="text" id="putCategoryCode" 
+                               value="TEST-MOD" 
+                               placeholder="Code unique">
+                    </div>
+                    <div class="test-buttons">
+                        <button type="submit" class="btn btn-warning">✏️ Modifier</button>
+                        <button type="button" class="btn btn-secondary" onclick="clearResults('putResults')">🗑️ Effacer</button>
+                    </div>
+                </form>
+                <div id="putResults" class="results"></div>
+            </div>
+            
+            <!-- Section Toggle Status Tests -->
+            <div class="test-section">
+                <h3>🔄 Test Toggle Status</h3>
+                <div class="instructions">
+                    <h4>Instructions :</h4>
+                    <ul>
+                        <li>Entrez un UUID ou ID entier valide</li>
+                        <li>Cette action va basculer le statut actif/inactif</li>
+                    </ul>
+                </div>
+                <form class="test-form" onsubmit="testToggleStatus(event)">
+                    <div class="input-group">
+                        <label>ID de la catégorie :</label>
+                        <input type="text" id="toggleCategoryId" 
+                               value="b9e388b0-7af3-4bc6-8906-0c5b09202ca9" 
+                               placeholder="UUID ou entier">
+                    </div>
+                    <div class="test-buttons">
+                        <button type="submit" class="btn btn-warning">🔄 Basculer Statut</button>
+                        <button type="button" class="btn btn-secondary" onclick="clearResults('toggleResults')">🗑️ Effacer</button>
+                    </div>
+                </form>
+                <div id="toggleResults" class="results"></div>
+            </div>
+            
+            <!-- Section Delete Tests -->
+            <div class="test-section">
+                <h3>🗑️ Test DELETE (Suppression)</h3>
+                <div class="instructions">
+                    <h4>Instructions :</h4>
+                    <ul>
+                        <li>Entrez un UUID ou ID entier valide</li>
+                        <li><strong>ATTENTION:</strong> Cela va désactiver la catégorie (soft delete)</li>
+                    </ul>
+                </div>
+                <form class="test-form" onsubmit="testDeleteCategory(event)">
+                    <div class="input-group">
+                        <label>ID de la catégorie :</label>
+                        <input type="text" id="deleteCategoryId" 
+                               value="b9e388b0-7af3-4bc6-8906-0c5b09202ca9" 
+                               placeholder="UUID ou entier">
+                    </div>
+                    <div class="test-buttons">
+                        <button type="submit" class="btn btn-danger">🗑️ Supprimer</button>
+                        <button type="button" class="btn btn-secondary" onclick="clearResults('deleteResults')">🗑️ Effacer</button>
+                    </div>
+                </form>
+                <div id="deleteResults" class="results"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration API
+        const API_BASE = 'http://localhost:8080/LISTE-ACHAT/api';
+        
+        // Utilitaires
+        function addResult(containerId, type, title, content) {
+            const container = document.getElementById(containerId);
+            const resultItem = document.createElement('div');
+            resultItem.className = `result-item ${type}`;
+            
+            const statusClass = type === 'success' ? 'success' : 
+                               type === 'error' ? 'error' : 'warning';
+            const statusIcon = type === 'success' ? '✅' : 
+                              type === 'error' ? '❌' : '⚠️';
+            
+            resultItem.innerHTML = `
+                <div>
+                    <span class="status-indicator ${statusClass}"></span>
+                    <strong>${statusIcon} ${title}</strong>
+                </div>
+                <div style="margin-top: 8px; font-family: monospace; font-size: 12px; background: rgba(0,0,0,0.05); padding: 8px; border-radius: 3px;">
+                    ${content}
+                </div>
+            `;
+            
+            container.insertBefore(resultItem, container.firstChild);
+        }
+        
+        function clearResults(containerId) {
+            document.getElementById(containerId).innerHTML = '';
+        }
+        
+        // Test GET par ID
+        async function testGetCategory(event) {
+            event.preventDefault();
+            const categoryId = document.getElementById('getCategoryId').value.trim();
+            const resultsContainer = 'getResults';
+            
+            if (!categoryId) {
+                addResult(resultsContainer, 'error', 'Erreur', 'Veuillez entrer un ID de catégorie');
+                return;
+            }
+            
+            addResult(resultsContainer, 'info', 'Test en cours...', `Récupération de la catégorie: ${categoryId}`);
+            
+            try {
+                const response = await fetch(`${API_BASE}/categories.php?id=${encodeURIComponent(categoryId)}`);
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    addResult(resultsContainer, 'success', 'Succès - GET réussi', 
+                        `Catégorie récupérée: ${JSON.stringify(data.data, null, 2)}`);
+                } else {
+                    addResult(resultsContainer, 'error', `Erreur HTTP ${response.status}`, 
+                        `Message: ${data.message || data.error || 'Erreur inconnue'}`);
+                }
+            } catch (error) {
+                addResult(resultsContainer, 'error', 'Erreur réseau', 
+                    `Erreur: ${error.message}`);
+            }
+        }
+        
+        // Test PUT (Modification)
+        async function testPutCategory(event) {
+            event.preventDefault();
+            const categoryId = document.getElementById('putCategoryId').value.trim();
+            const categoryName = document.getElementById('putCategoryName').value.trim();
+            const categoryCode = document.getElementById('putCategoryCode').value.trim();
+            const resultsContainer = 'putResults';
+            
+            if (!categoryId || !categoryName || !categoryCode) {
+                addResult(resultsContainer, 'error', 'Erreur', 'Veuillez remplir tous les champs');
+                return;
+            }
+            
+            addResult(resultsContainer, 'info', 'Test en cours...', 
+                `Modification de la catégorie: ${categoryId}`);
+            
+            try {
+                const response = await fetch(`${API_BASE}/categories.php`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        id: categoryId,
+                        nom: categoryName,
+                        code: categoryCode
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    addResult(resultsContainer, 'success', 'Succès - PUT réussi', 
+                        `Catégorie modifiée: ${JSON.stringify(data.data, null, 2)}`);
+                } else {
+                    addResult(resultsContainer, 'error', `Erreur HTTP ${response.status}`, 
+                        `Message: ${data.message || data.error || 'Erreur inconnue'}`);
+                }
+            } catch (error) {
+                addResult(resultsContainer, 'error', 'Erreur réseau', 
+                    `Erreur: ${error.message}`);
+            }
+        }
+        
+        // Test Toggle Status
+        async function testToggleStatus(event) {
+            event.preventDefault();
+            const categoryId = document.getElementById('toggleCategoryId').value.trim();
+            const resultsContainer = 'toggleResults';
+            
+            if (!categoryId) {
+                addResult(resultsContainer, 'error', 'Erreur', 'Veuillez entrer un ID de catégorie');
+                return;
+            }
+            
+            addResult(resultsContainer, 'info', 'Test en cours...', 
+                `Basculement du statut: ${categoryId}`);
+            
+            try {
+                const response = await fetch(`${API_BASE}/categories.php?action=toggle_status`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        id: categoryId
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    addResult(resultsContainer, 'success', 'Succès - Toggle Status réussi', 
+                        `Statut basculé: ${JSON.stringify(data.data, null, 2)}`);
+                } else {
+                    addResult(resultsContainer, 'error', `Erreur HTTP ${response.status}`, 
+                        `Message: ${data.message || data.error || 'Erreur inconnue'}`);
+                }
+            } catch (error) {
+                addResult(resultsContainer, 'error', 'Erreur réseau', 
+                    `Erreur: ${error.message}`);
+            }
+        }
+        
+        // Test DELETE
+        async function testDeleteCategory(event) {
+            event.preventDefault();
+            const categoryId = document.getElementById('deleteCategoryId').value.trim();
+            const resultsContainer = 'deleteResults';
+            
+            if (!categoryId) {
+                addResult(resultsContainer, 'error', 'Erreur', 'Veuillez entrer un ID de catégorie');
+                return;
+            }
+            
+            // Confirmation avant suppression
+            if (!confirm('Êtes-vous sûr de vouloir supprimer cette catégorie ?\n(Soft delete - catégorie désactivée)')) {
+                return;
+            }
+            
+            addResult(resultsContainer, 'info', 'Test en cours...', 
+                `Suppression de la catégorie: ${categoryId}`);
+            
+            try {
+                const response = await fetch(`${API_BASE}/categories.php?action=delete`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        id: categoryId
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    addResult(resultsContainer, 'success', 'Succès - DELETE réussi', 
+                        `Message: ${data.message}`);
+                } else {
+                    addResult(resultsContainer, 'error', `Erreur HTTP ${response.status}`, 
+                        `Message: ${data.message || data.error || 'Erreur inconnue'}`);
+                }
+            } catch (error) {
+                addResult(resultsContainer, 'error', 'Erreur réseau', 
+                    `Erreur: ${error.message}`);
+            }
+        }
+        
+        // Charger les catégories au démarrage
+        async function loadCategories() {
+            try {
+                const response = await fetch(`${API_BASE}/categories.php`);
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    console.log('✅ Catégories chargées:', data.data.length);
+                    
+                    // Remplir les exemples avec des IDs réels
+                    if (data.data.length > 0) {
+                        const firstCategory = data.data[0];
+                        const inputs = ['getCategoryId', 'putCategoryId', 'toggleCategoryId', 'deleteCategoryId'];
+                        
+                        inputs.forEach(inputId => {
+                            const input = document.getElementById(inputId);
+                            if (input && !input.value) {
+                                input.value = firstCategory.id;
+                            }
+                        });
+                    }
+                }
+            } catch (error) {
+                console.warn('⚠️ Impossible de charger les catégories:', error.message);
+            }
+        }
+        
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🧪 Test UUID Catégories API chargé');
+            loadCategories();
+        });
+    </script>
+</body>
+</html>

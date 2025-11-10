@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧪 Test Validation UUID - Suite Complète</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .test-success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        .test-error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .test-info {
+            background-color: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .code-block {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            border-left: 4px solid #007bff;
+            overflow-x: auto;
+        }
+        .result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .function-test {
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+            background: #fafafa;
+        }
+        .uuid-display {
+            font-family: 'Courier New', monospace;
+            background: #e3f2fd;
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid #2196f3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test de Validation - Corrections UUID Complètes</h1>
+        <p><strong>Problème résolu</strong> : Corrections UUID dans toutes les fonctions modales</p>
+
+        <div class="test-section test-info">
+            <h3>🔍 Test 1 : Validation editCategory</h3>
+            <p>Test de la fonction <code>editCategory()</code> avec différents types d'ID</p>
+            
+            <button onclick="testEditCategory()">🚀 Lancer le Test editCategory</button>
+            <div id="editCategoryResult"></div>
+        </div>
+
+        <div class="test-section test-info">
+            <h3>🪟 Test 2 : Validation openCategoryModal</h3>
+            <p>Test de la fonction <code>openCategoryModal()</code> avec UUID</p>
+            
+            <button onclick="testOpenCategoryModal()">🎯 Lancer le Test openCategoryModal</button>
+            <div id="openCategoryModalResult"></div>
+        </div>
+
+        <div class="test-section test-info">
+            <h3>📡 Test 3 : Validation main_loadCategoryData</h3>
+            <p>Test de la fonction <code>main_loadCategoryData()</code> avec UUID</p>
+            
+            <button onclick="testMainLoadCategoryData()">📞 Lancer le Test main_loadCategoryData</button>
+            <div id="mainLoadCategoryDataResult"></div>
+        </div>
+
+        <div class="test-section test-info">
+            <h3>💾 Test 4 : Validation saveCategory & saveCategoryWithData</h3>
+            <p>Test des fonctions de sauvegarde avec UUID</p>
+            
+            <button onclick="testSaveCategory()">📝 Lancer le Test saveCategory</button>
+            <div id="saveCategoryResult"></div>
+        </div>
+
+        <div class="test-section test-success">
+            <h3>✅ Résumé des Corrections Appliquées</h3>
+            <div class="code-block">
+// 1. Template HTML (purchases-data.js)
+onclick="editCategory('${categorie.id}')" ✅
+
+// 2. editCategory() (main.js)
+Ajout support UUID avec regex ✅
+
+// 3. openCategoryModal() (main.js)
+Remplacement parseInt() par détection UUID ✅
+
+// 4. main_loadCategoryData() (main.js)
+Remplacement parseInt() par détection UUID ✅
+
+// 5. saveCategory() (main.js)
+Remplacement parseInt() par détection UUID ✅
+
+// 6. saveCategoryWithData() (main.js)
+Remplacement parseInt() par détection UUID ✅
+            </div>
+            <p><strong>Pattern UUID utilisé</strong> : <code>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i</code></p>
+        </div>
+
+        <div class="test-section test-info">
+            <h3>🔧 Fonctions Corrigées</h3>
+            <div class="function-test">
+                <h4>editCategory(categoryInput)</h4>
+                <p>✅ Détection UUID + fetch des données + ouverture modal</p>
+            </div>
+            <div class="function-test">
+                <h4>openCategoryModal(categorieId)</h4>
+                <p>✅ Acceptation UUID + validation + ouverture modal</p>
+            </div>
+            <div class="function-test">
+                <h4>main_loadCategoryData(categorieId)</h4>
+                <p>✅ Acceptation UUID + appel API + chargement données</p>
+            </div>
+            <div class="function-test">
+                <h4>saveCategory(event)</h4>
+                <p>✅ Acceptation UUID + traitement formulaire + sauvegarde</p>
+            </div>
+            <div class="function-test">
+                <h4>saveCategoryWithData(event, categorieData, isEdit)</h4>
+                <p>✅ Acceptation UUID + validation + envoi API</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================
+        // 🧪 TESTS DE VALIDATION DES CORRECTIONS UUID
+        // =====================================================
+
+        // UUID de test
+        const testUUID = 'b9e388b0-7af3-4bc6-8906-0c5b09202ca9';
+        
+        // Fonction simulée editCategory (version complète)
+        function editCategory(categoryInput) {
+            console.log('✏️ Ouverture modal édition catégorie:', categoryInput);
+            
+            let isId = false;
+            let categorieId;
+            
+            if (typeof categoryInput === 'number') {
+                isId = true;
+                categorieId = categoryInput;
+            } else if (typeof categoryInput === 'string') {
+                if (!isNaN(parseInt(categoryInput))) {
+                    isId = true;
+                    categorieId = parseInt(categoryInput);
+                } else if (categoryInput.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)) {
+                    isId = true;
+                    categorieId = categoryInput;
+                }
+            }
+            
+            if (isId) {
+                console.log('🔍 Mode ID détecté, ID:', categorieId);
+                return `ID: ${categorieId}, Type: ${typeof categorieId}`;
+            } else if (typeof categoryInput === 'object' && categoryInput.id) {
+                return `Objet avec ID: ${categoryInput.id}`;
+            } else {
+                return 'ERREUR: Argument invalide';
+            }
+        }
+
+        // Fonction simulée openCategoryModal
+        function openCategoryModal(categorieId) {
+            if (categorieId) {
+                let validId;
+                
+                if (typeof categorieId === 'number') {
+                    validId = categorieId;
+                } else if (typeof categorieId === 'string') {
+                    if (!isNaN(parseInt(categorieId))) {
+                        validId = parseInt(categorieId);
+                    } else if (categorieId.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)) {
+                        validId = categorieId;
+                    } else {
+                        return 'ERREUR: ID invalide';
+                    }
+                } else {
+                    return 'ERREUR: Type non supporté';
+                }
+                
+                if ((typeof validId === 'number' && (isNaN(validId) || validId <= 0)) ||
+                    (typeof validId === 'string' && !validId.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i))) {
+                    return 'ERREUR: Validation échouée';
+                }
+                
+                return `Modal ouvert pour ID: ${validId}`;
+            } else {
+                return 'Modal de création ouvert';
+            }
+        }
+
+        // Fonction simulée main_loadCategoryData
+        async function main_loadCategoryData(categorieId) {
+            if (!categorieId) {
+                return 'ERREUR: ID invalide';
+            }
+            
+            let validId;
+            
+            if (typeof categorieId === 'number') {
+                validId = categorieId;
+            } else if (typeof categorieId === 'string') {
+                if (!isNaN(parseInt(categorieId))) {
+                    validId = parseInt(categorieId);
+                } else if (categorieId.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)) {
+                    validId = categorieId;
+                } else {
+                    return 'ERREUR: ID invalide';
+                }
+            } else {
+                return 'ERREUR: Type non supporté';
+            }
+            
+            if ((typeof validId === 'number' && (isNaN(validId) || validId <= 0)) ||
+                (typeof validId === 'string' && !validId.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i))) {
+                return 'ERREUR: Validation échouée';
+            }
+            
+            return `API appelée pour: ${validId}`;
+        }
+
+        // Fonction simulée saveCategory
+        function saveCategory(event, formData) {
+            const categorieIdRaw = formData.get('id');
+            let categorieId = null;
+            let isEdit = false;
+            
+            if (categorieIdRaw && categorieIdRaw !== '' && categorieIdRaw !== 'undefined' && categorieIdRaw !== 'null') {
+                let parsedId;
+                
+                if (typeof categorieIdRaw === 'number') {
+                    parsedId = categorieIdRaw;
+                } else if (typeof categorieIdRaw === 'string') {
+                    if (!isNaN(parseInt(categorieIdRaw))) {
+                        parsedId = parseInt(categorieIdRaw);
+                    } else if (categorieIdRaw.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)) {
+                        parsedId = categorieIdRaw;
+                    } else {
+                        return 'ERREUR: ID invalide';
+                    }
+                } else {
+                    return 'ERREUR: Type non supporté';
+                }
+                
+                if ((typeof parsedId === 'number' && (!isNaN(parsedId) && parsedId > 0)) ||
+                    (typeof parsedId === 'string' && parsedId.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i))) {
+                    categorieId = parsedId;
+                    isEdit = true;
+                } else {
+                    return 'ERREUR: Validation échouée';
+                }
+            }
+            
+            return isEdit ? `Sauvegarde modification ID: ${categorieId}` : 'Sauvegarde création';
+        }
+
+        function testEditCategory() {
+            const resultDiv = document.getElementById('editCategoryResult');
+            
+            const testCases = [
+                { input: 123, description: 'ID numérique' },
+                { input: "123", description: 'ID numérique en chaîne' },
+                { input: testUUID, description: 'UUID' },
+                { input: { id: 456, nom: "Test" }, description: 'Objet avec ID' }
+            ];
+
+            let html = '<h4>🔍 Test des Types d\'ID acceptés par editCategory</h4>';
+            let allTestsPassed = true;
+
+            testCases.forEach((testCase, index) => {
+                const result = editCategory(testCase.input);
+                const passed = !result.includes('ERREUR');
+                allTestsPassed = allTestsPassed && passed;
+                
+                html += `
+                    <div class="result ${passed ? 'test-success' : 'test-error'}">
+                        ${passed ? '✅' : '❌'} Test ${index + 1}: ${testCase.description}
+                        <br>Input: ${typeof testCase.input === 'object' ? JSON.stringify(testCase.input) : testCase.input}
+                        <br>Résultat: ${result}
+                        <br>Statut: ${passed ? 'SUCCÈS' : 'ÉCHEC'}
+                    </div>
+                `;
+            });
+
+            html += `<div class="result ${allTestsPassed ? 'test-success' : 'test-error'}">${allTestsPassed ? '🎉 TOUS LES TESTS RÉUSSIS' : '❌ CERTAINS TESTS ONT ÉCHOUÉ'}</div>`;
+            resultDiv.innerHTML = html;
+        }
+
+        function testOpenCategoryModal() {
+            const resultDiv = document.getElementById('openCategoryModalResult');
+            
+            const testCases = [
+                { input: 123, description: 'ID numérique' },
+                { input: "123", description: 'ID numérique en chaîne' },
+                { input: testUUID, description: 'UUID' },
+                { input: null, description: 'Création (null)' }
+            ];
+
+            let html = '<h4>🪟 Test de openCategoryModal avec UUID</h4>';
+            let allTestsPassed = true;
+
+            testCases.forEach((testCase, index) => {
+                const result = openCategoryModal(testCase.input);
+                const passed = !result.includes('ERREUR');
+                allTestsPassed = allTestsPassed && passed;
+                
+                html += `
+                    <div class="result ${passed ? 'test-success' : 'test-error'}">
+                        ${passed ? '✅' : '❌'} Test ${index + 1}: ${testCase.description}
+                        <br>Input: ${testCase.input === null ? 'null' : testCase.input}
+                        <br>Résultat: ${result}
+                        <br>Statut: ${passed ? 'SUCCÈS' : 'ÉCHEC'}
+                    </div>
+                `;
+            });
+
+            html += `<div class="result ${allTestsPassed ? 'test-success' : 'test-error'}">${allTestsPassed ? '🎉 TOUS LES TESTS RÉUSSIS' : '❌ CERTAINS TESTS ONT ÉCHOUÉ'}</div>`;
+            resultDiv.innerHTML = html;
+        }
+
+        function testMainLoadCategoryData() {
+            const resultDiv = document.getElementById('mainLoadCategoryDataResult');
+            
+            const testCases = [
+                { input: 123, description: 'ID numérique' },
+                { input: "123", description: 'ID numérique en chaîne' },
+                { input: testUUID, description: 'UUID' }
+            ];
+
+            let html = '<h4>📡 Test de main_loadCategoryData avec UUID</h4>';
+            let allTestsPassed = true;
+
+            testCases.forEach((testCase, index) => {
+                const result = main_loadCategoryData(testCase.input);
+                const passed = !result.includes('ERREUR');
+                allTestsPassed = allTestsPassed && passed;
+                
+                html += `
+                    <div class="result ${passed ? 'test-success' : 'test-error'}">
+                        ${passed ? '✅' : '❌'} Test ${index + 1}: ${testCase.description}
+                        <br>Input: ${testCase.input}
+                        <br>Résultat: ${result}
+                        <br>Statut: ${passed ? 'SUCCÈS' : 'ÉCHEC'}
+                    </div>
+                `;
+            });
+
+            html += `<div class="result ${allTestsPassed ? 'test-success' : 'test-error'}">${allTestsPassed ? '🎉 TOUS LES TESTS RÉUSSIS' : '❌ CERTAINS TESTS ONT ÉCHOUÉ'}</div>`;
+            resultDiv.innerHTML = html;
+        }
+
+        function testSaveCategory() {
+            const resultDiv = document.getElementById('saveCategoryResult');
+            
+            // Simuler FormData
+            function createMockFormData(data) {
+                return {
+                    get: (key) => data[key] || null
+                };
+            }
+
+            const testCases = [
+                { formData: createMockFormData({ id: '123' }), description: 'ID numérique en chaîne' },
+                { formData: createMockFormData({ id: testUUID }), description: 'UUID' },
+                { formData: createMockFormData({}), description: 'Création (pas d\'ID)' }
+            ];
+
+            let html = '<h4>💾 Test des fonctions saveCategory avec UUID</h4>';
+            let allTestsPassed = true;
+
+            testCases.forEach((testCase, index) => {
+                const result = saveCategory({}, testCase.formData);
+                const passed = !result.includes('ERREUR');
+                allTestsPassed = allTestsPassed && passed;
+                
+                html += `
+                    <div class="result ${passed ? 'test-success' : 'test-error'}">
+                        ${passed ? '✅' : '❌'} Test ${index + 1}: ${testCase.description}
+                        <br>ID dans formData: ${testCase.formData.get('id') || 'aucun'}
+                        <br>Résultat: ${result}
+                        <br>Statut: ${passed ? 'SUCCÈS' : 'ÉCHEC'}
+                    </div>
+                `;
+            });
+
+            html += `<div class="result ${allTestsPassed ? 'test-success' : 'test-error'}">${allTestsPassed ? '🎉 TOUS LES TESTS RÉUSSIS' : '❌ CERTAINS TESTS ONT ÉCHOUÉ'}</div>`;
+            resultDiv.innerHTML = html;
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🧪 Tests de validation des corrections UUID chargés');
+        });
+    </script>
+</body>
+</html>

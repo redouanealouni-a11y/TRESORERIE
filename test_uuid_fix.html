@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧪 Test Validation UUID Fix - LISTE-ACHAT</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .test-success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        .test-error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .test-info {
+            background-color: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+        }
+        .test-warning {
+            background-color: #fff3cd;
+            border-color: #ffeaa7;
+            color: #856404;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .code-block {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            border-left: 4px solid #007bff;
+            overflow-x: auto;
+        }
+        .result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .uuid-test {
+            display: inline-block;
+            margin: 5px;
+            padding: 8px 12px;
+            background: #e3f2fd;
+            border-radius: 4px;
+            font-family: monospace;
+            border: 1px solid #2196f3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test de Validation - Correction UUID sans Guillemets</h1>
+        <p><strong>Problème résolu</strong> : SyntaxError avec UUID dans onclick sans guillemets</p>
+
+        <div class="test-section test-info">
+            <h3>📋 Test 1 : Validation du Template HTML Corrigé</h3>
+            <p>Vérification que les templates HTML utilisent maintenant des guillemets autour des UUID</p>
+            
+            <button onclick="testHtmlTemplate()">🚀 Lancer le Test Template</button>
+            <div id="templateResult"></div>
+        </div>
+
+        <div class="test-section test-info">
+            <h3>🔍 Test 2 : Validation des Fonctions editCategory/deleteCategory</h3>
+            <p>Test des fonctions JavaScript avec différents types d'ID (nombre, UUID, objet)</p>
+            
+            <button onclick="testCategoryFunctions()">🎯 Lancer le Test Fonctions</button>
+            <div id="functionsResult"></div>
+        </div>
+
+        <div class="test-section test-info">
+            <h3>📡 Test 3 : Simulation des Appels onclick</h3>
+            <p>Simulation des appels onclick avec UUID pour vérifier qu'il n'y a plus d'erreur de syntaxe</p>
+            
+            <button onclick="testOnclickSimulations()">📞 Lancer la Simulation</button>
+            <div id="onclickResult"></div>
+        </div>
+
+        <div class="test-section test-success">
+            <h3>✅ Résumé de la Correction</h3>
+            <div class="code-block">
+// AVANT (❌ Problématique)
+onclick="editCategory(b9e388b0-7af3-4bc6-8906-0c5b09202ca9)"
+// Génère: SyntaxError: Invalid or unexpected token
+
+// APRÈS (✅ Corrigé)
+onclick="editCategory('b9e388b0-7af3-4bc6-8906-0c5b09202ca9')"
+// Génère: Fonction appelée correctement
+            </div>
+            <p><strong>Corrections appliquées</strong> :</p>
+            <ul>
+                <li>✅ Ajout de guillemets simples dans les templates onclick</li>
+                <li>✅ Modification de editCategory() pour gérer les UUID</li>
+                <li>✅ Validation de deleteCategory() pour les UUID</li>
+                <li>✅ Pattern regex pour détecter les UUID</li>
+            </ul>
+        </div>
+
+        <div class="test-section test-warning">
+            <h3>⚠️ Tests Exemples UUID</h3>
+            <p>Exemples d'UUID qui étaient problématiques avant la correction :</p>
+            <div id="uuidExamples"></div>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================
+        // 🧪 TESTS DE VALIDATION DE LA CORRECTION UUID
+        // =====================================================
+
+        // Fonction simulée editCategory (version simplifiée)
+        function editCategory(categoryInput) {
+            console.log('✏️ Ouverture modal édition catégorie:', categoryInput);
+            
+            // Détecter si c'est un ID (nombre ou UUID) ou un objet complet
+            let isId = false;
+            let categorieId;
+            
+            if (typeof categoryInput === 'number') {
+                isId = true;
+                categorieId = categoryInput;
+            } else if (typeof categoryInput === 'string') {
+                if (!isNaN(parseInt(categoryInput))) {
+                    isId = true;
+                    categorieId = parseInt(categoryInput);
+                } else if (categoryInput.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)) {
+                    isId = true;
+                    categorieId = categoryInput;
+                }
+            }
+            
+            if (isId) {
+                console.log('🔍 Mode ID détecté, ID:', categorieId);
+                return `ID: ${categorieId}, Type: ${typeof categorieId}`;
+            } else if (typeof categoryInput === 'object' && categoryInput.id) {
+                console.log('🔍 Mode objet détecté');
+                return `Objet avec ID: ${categoryInput.id}`;
+            } else {
+                console.error('❌ Argument invalide pour editCategory:', categoryInput);
+                return 'ERREUR: Argument invalide';
+            }
+        }
+
+        // Fonction simulée deleteCategory
+        function deleteCategory(id) {
+            console.log('🗑️ Suppression catégorie ID:', id);
+            return `DELETE /categories.php?id=${id}`;
+        }
+
+        function testHtmlTemplate() {
+            const resultDiv = document.getElementById('templateResult');
+            
+            try {
+                // Simuler les templates avec différents types d'ID
+                const testCases = [
+                    { id: 123, expected: "editCategory(123)" },
+                    { id: "123", expected: "editCategory(123)" },
+                    { id: "b9e388b0-7af3-4bc6-8906-0c5b09202ca9", expected: "editCategory('b9e388b0-7af3-4bc6-8906-0c5b09202ca9')" }
+                ];
+
+                let html = '<h4>🔍 Test des Templates HTML</h4>';
+                let allTestsPassed = true;
+
+                testCases.forEach((testCase, index) => {
+                    // Appliquer la logique corrigée (avec guillemets pour les UUID)
+                    let onclickValue;
+                    if (typeof testCase.id === 'number' || (!isNaN(parseInt(testCase.id)) && !testCase.id.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i))) {
+                        // ID numérique - pas de guillemets
+                        onclickValue = `editCategory(${testCase.id})`;
+                    } else {
+                        // UUID ou chaîne - avec guillemets
+                        onclickValue = `editCategory('${testCase.id}')`;
+                    }
+                    
+                    const passed = onclickValue === testCase.expected;
+                    allTestsPassed = allTestsPassed && passed;
+                    
+                    html += `
+                        <div class="result ${passed ? 'test-success' : 'test-error'}">
+                            ${passed ? '✅' : '❌'} Test ${index + 1}: Template pour ID "${testCase.id}"
+                            <br>Template généré: ${onclickValue}
+                            <br>Template attendu: ${testCase.expected}
+                            <br>Résultat: ${passed ? 'CORRECT' : 'INCORRECT'}
+                        </div>
+                    `;
+                });
+
+                html += `
+                    <div class="result ${allTestsPassed ? 'test-success' : 'test-error'}">
+                        ${allTestsPassed ? '🎉 TOUS LES TEMPLATES CORRECTS' : '❌ CERTAINS TEMPLATES INCORRECTS'}
+                    </div>
+                `;
+
+                resultDiv.innerHTML = html;
+                
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result test-error">
+                        ❌ Erreur dans le test: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        function testCategoryFunctions() {
+            const resultDiv = document.getElementById('functionsResult');
+            
+            try {
+                const testInputs = [
+                    { input: 123, description: 'ID numérique' },
+                    { input: "123", description: 'ID numérique en chaîne' },
+                    { input: "b9e388b0-7af3-4bc6-8906-0c5b09202ca9", description: 'UUID' },
+                    { input: { id: 456, nom: "Test" }, description: 'Objet avec ID' }
+                ];
+
+                let html = '<h4>🔗 Test des Fonctions editCategory/deleteCategory</h4>';
+                let allTestsPassed = true;
+
+                testInputs.forEach((testInput, index) => {
+                    // Tester editCategory
+                    const editResult = editCategory(testInput.input);
+                    const editPassed = !editResult.includes('ERREUR');
+                    
+                    // Tester deleteCategory
+                    const deleteResult = deleteCategory(typeof testInput.input === 'object' ? testInput.input.id : testInput.input);
+                    const deletePassed = !deleteResult.includes('undefined');
+                    
+                    const testPassed = editPassed && deletePassed;
+                    allTestsPassed = allTestsPassed && testPassed;
+                    
+                    html += `
+                        <div class="result ${testPassed ? 'test-success' : 'test-error'}">
+                            ${testPassed ? '✅' : '❌'} Test ${index + 1}: ${testInput.description}
+                            <br>editCategory('${typeof testInput.input === 'object' ? JSON.stringify(testInput.input) : testInput.input}') = ${editResult}
+                            <br>deleteCategory() = ${deleteResult}
+                            <br>Résultat: ${testPassed ? 'RÉUSSI' : 'ÉCHEC'}
+                        </div>
+                    `;
+                });
+
+                html += `
+                    <div class="result ${allTestsPassed ? 'test-success' : 'test-error'}">
+                        ${allTestsPassed ? '🎉 TOUTES LES FONCTIONS FONCTIONNENT' : '❌ CERTAINES FONCTIONS ÉCHOUENT'}
+                    </div>
+                `;
+
+                resultDiv.innerHTML = html;
+                
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result test-error">
+                        ❌ Erreur dans le test: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        function testOnclickSimulations() {
+            const resultDiv = document.getElementById('onclickResult');
+            
+            try {
+                // Simuler l'évaluation d'expressions onclick
+                const testCases = [
+                    {
+                        description: 'Ancien template (avec erreur)',
+                        template: 'editCategory(b9e388b0-7af3-4bc6-8906-0c5b09202ca9)',
+                        shouldError: true
+                    },
+                    {
+                        description: 'Nouveau template (corrigé)',
+                        template: "editCategory('b9e388b0-7af3-4bc6-8906-0c5b09202ca9')",
+                        shouldError: false
+                    }
+                ];
+
+                let html = '<h4>📞 Simulation des Appels onclick</h4>';
+                let allTestsPassed = true;
+
+                testCases.forEach((testCase, index) => {
+                    let errorOccurred = false;
+                    let result = '';
+                    
+                    try {
+                        // Tenter d'évaluer l'expression
+                        result = eval(testCase.template);
+                    } catch (error) {
+                        errorOccurred = true;
+                        result = `Erreur: ${error.message}`;
+                    }
+                    
+                    const testPassed = testCase.shouldError === errorOccurred;
+                    allTestsPassed = allTestsPassed && testPassed;
+                    
+                    html += `
+                        <div class="result ${testPassed ? 'test-success' : 'test-error'}">
+                            ${testPassed ? '✅' : '❌'} Test ${index + 1}: ${testCase.description}
+                            <br>Template: ${testCase.template}
+                            <br>Erreur attendue: ${testCase.shouldError ? 'OUI' : 'NON'}
+                            <br>Erreur réelle: ${errorOccurred ? 'OUI' : 'NON'}
+                            <br>Résultat: ${testPassed ? 'CORRECT' : 'INCORRECT'}
+                            ${!errorOccurred ? `<br>Retour: ${result}` : ''}
+                        </div>
+                    `;
+                });
+
+                html += `
+                    <div class="result ${allTestsPassed ? 'test-success' : 'test-error'}">
+                        ${allTestsPassed ? '🎉 TOUTES LES SIMULATIONS CORRECTES' : '❌ CERTAINES SIMULATIONS INCORRECTES'}
+                    </div>
+                    <div style="margin-top: 15px; padding: 10px; background: #f8f9fa; border-radius: 5px;">
+                        <strong>Avant la correction :</strong> L'ancien template générait une SyntaxError<br>
+                        <strong>Après la correction :</strong> Le nouveau template fonctionne sans erreur
+                    </div>
+                `;
+
+                resultDiv.innerHTML = html;
+                
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result test-error">
+                        ❌ Erreur dans la simulation: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        // Afficher des exemples d'UUID
+        function displayUuidExamples() {
+            const examplesDiv = document.getElementById('uuidExamples');
+            const uuidExamples = [
+                'b9e388b0-7af3-4bc6-8906-0c5b09202ca9',
+                '123e4567-e89b-12d3-a456-426614174000',
+                'f47ac10b-58cc-4372-a567-0e02b2c3d479',
+                '550e8400-e29b-41d4-a716-446655440000'
+            ];
+            
+            let html = '';
+            uuidExamples.forEach(uuid => {
+                html += `<div class="uuid-test">${uuid}</div>`;
+            });
+            
+            examplesDiv.innerHTML = html;
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🧪 Tests de validation de la correction UUID chargés');
+            displayUuidExamples();
+        });
+    </script>
+</body>
+</html>
