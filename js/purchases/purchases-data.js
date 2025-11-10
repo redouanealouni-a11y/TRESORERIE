@@ -936,3 +936,179 @@ function viewAchat(id) {
     // TODO: Implémenter la visualisation
     alert(`Fonction de visualisation pour l'achat ${id} en cours de développement`);
 }
+
+// =====================================================
+// 🏷️ SECTION: TYPES MASTER_DATA - CHARGEMENT ET AFFICHAGE
+// =====================================================
+
+/**
+ * Charge les types d'achats depuis master_data (idtype = 1)
+ */
+async function loadAchatsTypes() {
+    console.log('🏷️ Chargement des types d\'achats depuis master_data...');
+    
+    try {
+        const content = document.getElementById('achats-types-content');
+        const typesList = document.getElementById('types-list');
+        
+        if (!content || !typesList) {
+            console.error('❌ Éléments de la section types non trouvés');
+            return;
+        }
+        
+        // Afficher le spinner
+        typesList.innerHTML = `
+            <div class="col-span-full text-center py-8 text-gray-500">
+                <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
+                <p>Chargement des types...</p>
+            </div>
+        `;
+        
+        // Charger les types depuis l'API
+        const response = await apiCall('/master_data.php');
+        console.log('📋 Réponse API types:', response);
+        
+        if (!response || !response.success) {
+            console.error('❌ Erreur API master_data:', response);
+            typesList.innerHTML = `
+                <div class="col-span-full text-center py-8 text-red-500">
+                    <i class="fas fa-exclamation-triangle text-2xl mb-2"></i>
+                    <p>Erreur lors du chargement des types</p>
+                    <p class="text-sm text-gray-500 mt-1">${response?.error || 'Erreur inconnue'}</p>
+                </div>
+            `;
+            return;
+        }
+        
+        const types = response.data || [];
+        console.log('✅ Types reçus:', types.length, 'éléments');
+        
+        if (types.length === 0) {
+            // Afficher le message "aucun type"
+            document.getElementById('no-types-message').classList.remove('hidden');
+            typesList.innerHTML = '';
+            return;
+        }
+        
+        // Masquer le message "aucun type"
+        document.getElementById('no-types-message').classList.add('hidden');
+        
+        // Générer le HTML pour chaque type
+        const typesHtml = types.map(type => generateTypeCard(type)).join('');
+        typesList.innerHTML = typesHtml;
+        
+        console.log('✅ Affichage des types mis à jour');
+        
+    } catch (error) {
+        console.error('❌ Erreur lors du chargement des types:', error);
+        
+        const typesList = document.getElementById('types-list');
+        if (typesList) {
+            typesList.innerHTML = `
+                <div class="col-span-full text-center py-8 text-red-500">
+                    <i class="fas fa-exclamation-triangle text-2xl mb-2"></i>
+                    <p>Erreur de connexion</p>
+                    <p class="text-sm text-gray-500 mt-1">${error.message}</p>
+                </div>
+            `;
+        }
+    }
+}
+
+/**
+ * Génère le HTML pour une carte de type
+ * @param {Object} type - Données du type
+ * @returns {string} HTML de la carte
+ */
+function generateTypeCard(type) {
+    const solde = parseFloat(type.solde || 0);
+    const soldeFormatted = solde.toLocaleString('fr-FR', {
+        style: 'currency',
+        currency: 'EUR',
+        minimumFractionDigits: 2
+    });
+    
+    const icone = type.iconeii || type.icone || 'fas fa-layer-group';
+    const couleur = type.couleur || '#3B82F6';
+    const description = type.description || 'Aucune description';
+    const code = type.code || '';
+    
+    return `
+        <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 overflow-hidden group">
+            <!-- En-tête avec icône et code -->
+            <div class="p-6 pb-4" style="background: linear-gradient(135deg, ${couleur}20, ${couleur}10);">
+                <div class="flex items-start justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="p-3 rounded-xl" style="background-color: ${couleur}; color: white;">
+                            <i class="${icone} text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900 group-hover:text-gray-700">
+                                ${sanitizeHTML(type.nom)}
+                            </h3>
+                            ${code ? `<p class="text-sm text-gray-500">Code: ${sanitizeHTML(code)}</p>` : ''}
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-2xl font-bold" style="color: ${couleur};">
+                            ${soldeFormatted}
+                        </div>
+                        <div class="text-xs text-gray-500">Solde</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Contenu de la carte -->
+            <div class="p-6 pt-4">
+                <p class="text-gray-600 text-sm mb-4 line-clamp-2">
+                    ${sanitizeHTML(description)}
+                </p>
+                
+                <!-- Actions -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium" 
+                              style="background-color: ${couleur}20; color: ${couleur};">
+                            Type ${type.idtype}
+                        </span>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="viewTypeDetails('${type.id}')" 
+                                class="text-gray-400 hover:text-gray-600 transition-colors"
+                                title="Voir les détails">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button onclick="editType('${type.id}')" 
+                                class="text-blue-400 hover:text-blue-600 transition-colors"
+                                title="Modifier">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Indicateur de clic -->
+            <div class="absolute inset-0 border-2 border-transparent group-hover:border-blue-200 rounded-xl transition-all duration-300 pointer-events-none"></div>
+        </div>
+    `;
+}
+
+/**
+ * Affiche les détails d'un type
+ * @param {string} typeId - ID du type
+ */
+function viewTypeDetails(typeId) {
+    console.log('👁️ Détails type:', typeId);
+    // TODO: Implémenter l'affichage des détails du type
+    showNotification('Fonctionnalité de détails en cours de développement', 'info');
+}
+
+/**
+ * Modifie un type
+ * @param {string} typeId - ID du type
+ */
+function editType(typeId) {
+    console.log('✏️ Modification type:', typeId);
+    // TODO: Implémenter la modification du type
+    showNotification('Fonctionnalité de modification en cours de développement', 'info');
+}

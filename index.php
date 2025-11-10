@@ -3820,6 +3820,9 @@
                             <button class="section-tab achats-tab" onclick="showAchatsTab('categories')">
                                 <i class="fas fa-tags mr-2"></i>Catégories
                             </button>
+                            <button class="section-tab achats-tab" onclick="showAchatsTab('types')">
+                                <i class="fas fa-layer-group mr-2"></i>Types
+                            </button>
                             <button class="section-tab achats-tab" onclick="showAchatsTab('rapports')">
                                 <i class="fas fa-chart-bar mr-2"></i>Rapports
                             </button>
@@ -4285,8 +4288,34 @@
                                 <i class="fas fa-plus mr-2"></i>Créer votre première catégorie
                             </button>
                         </div>
+                    </div>
 
+                    <!-- Contenu Onglet Types -->
+                    <div id="achats-types-content" class="tab-content">
+                        <!-- Header avec titre et bouton Actualiser Types -->
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl font-semibold">Gestion des Types d'Achats</h3>
+                            <div class="flex space-x-3">
+                                <button onclick="loadAchatsTypes()" class="px-4 py-2 text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors" title="Actualiser">
+                                    <i class="fas fa-sync-alt mr-2"></i>Actualiser
+                                </button>
+                            </div>
+                        </div>
 
+                        <!-- Liste des types dynamiques -->
+                        <div id="types-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                            <div class="col-span-full text-center py-8 text-gray-500">
+                                <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
+                                <p>Chargement des types...</p>
+                            </div>
+                        </div>
+
+                        <!-- Message si aucun type -->
+                        <div id="no-types-message" class="hidden text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
+                            <i class="fas fa-layer-group text-4xl text-gray-400 mb-4"></i>
+                            <h3 class="text-lg font-medium text-gray-900 mb-2">Aucun type</h3>
+                            <p class="text-gray-500 mb-4">Aucun type d'achat n'a été configuré</p>
+                        </div>
                     </div>
 
                     <!-- Contenu Onglet Rapports -->

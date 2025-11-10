@@ -118,6 +118,17 @@ window.viewCategoryDetails = function(categoryId) {
 };
 
 // =====================================================
+// 🏷️ SECTION: TYPES - FONCTIONS GLOBALES
+// =====================================================
+
+/**
+ * Expose les fonctions de types globalement
+ */
+window.loadAchatsTypes = loadAchatsTypes;
+window.viewTypeDetails = viewTypeDetails;
+window.editType = editType;
+
+// =====================================================
 // 📋 RÉSUMÉ DE LA RESTRUCTURATION
 // =====================================================
 

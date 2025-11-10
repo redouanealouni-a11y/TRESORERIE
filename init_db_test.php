@@ -172,6 +172,119 @@ try {
         echo "  ✅ Compte: {$compte['nom']} (Solde: {$compte['solde']} €)\n";
     }
     
+    // Création de la table master_data et insertion des données de test
+    echo "\n📋 Création de la table master_data...\n";
+    
+    // Créer la table master_data
+    $conn->exec("
+        CREATE TABLE IF NOT EXISTS master_data (
+            id TEXT PRIMARY KEY,
+            idtype INTEGER NOT NULL,
+            code TEXT,
+            nom TEXT NOT NULL,
+            description TEXT,
+            iconeii TEXT,
+            couleur TEXT,
+            actif BOOLEAN DEFAULT 1,
+            ordre_affichage INTEGER DEFAULT 0,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            icone TEXT,
+            solde REAL DEFAULT 0.00
+        )
+    ");
+    
+    // Insérer des types de test (idtype = 1)
+    $types = [
+        [
+            'id' => 'type-1',
+            'idtype' => 1,
+            'code' => 'FOURN-001',
+            'nom' => 'Fournitures de Bureau',
+            'description' => 'Papier, stylos, classeurs et fournitures administratives',
+            'iconeii' => 'fas fa-briefcase',
+            'couleur' => '#3B82F6',
+            'actif' => 1,
+            'ordre_affichage' => 1,
+            'icone' => 'fas fa-briefcase',
+            'solde' => 2500.75
+        ],
+        [
+            'id' => 'type-2',
+            'idtype' => 1,
+            'code' => 'EQUIP-001',
+            'nom' => 'Équipement Informatique',
+            'description' => 'Ordinateurs, imprimantes, logiciels et matériel informatique',
+            'iconeii' => 'fas fa-laptop',
+            'couleur' => '#10B981',
+            'actif' => 1,
+            'ordre_affichage' => 2,
+            'icone' => 'fas fa-laptop',
+            'solde' => 15420.00
+        ],
+        [
+            'id' => 'type-3',
+            'idtype' => 1,
+            'code' => 'MAINT-001',
+            'nom' => 'Maintenance et Réparation',
+            'description' => 'Services de maintenance, réparation et entretien',
+            'iconeii' => 'fas fa-tools',
+            'couleur' => '#F59E0B',
+            'actif' => 1,
+            'ordre_affichage' => 3,
+            'icone' => 'fas fa-tools',
+            'solde' => 875.50
+        ],
+        [
+            'id' => 'type-4',
+            'idtype' => 1,
+            'code' => 'TRANSP-001',
+            'nom' => 'Transport et Déplacement',
+            'description' => 'Carburant, transport public, frais de déplacement',
+            'iconeii' => 'fas fa-car',
+            'couleur' => '#EF4444',
+            'actif' => 1,
+            'ordre_affichage' => 4,
+            'icone' => 'fas fa-car',
+            'solde' => 1250.00
+        ],
+        [
+            'id' => 'type-5',
+            'idtype' => 1,
+            'code' => 'COMM-001',
+            'nom' => 'Communication',
+            'description' => 'Téléphonie, internet, abonnements et communication',
+            'iconeii' => 'fas fa-phone',
+            'couleur' => '#8B5CF6',
+            'actif' => 1,
+            'ordre_affichage' => 5,
+            'icone' => 'fas fa-phone',
+            'solde' => 450.25
+        ]
+    ];
+    
+    foreach ($types as $type) {
+        $stmt = $conn->prepare("
+            INSERT OR REPLACE INTO master_data 
+            (id, idtype, code, nom, description, iconeii, couleur, actif, ordre_affichage, icone, solde) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ");
+        $stmt->execute([
+            $type['id'],
+            $type['idtype'],
+            $type['code'],
+            $type['nom'],
+            $type['description'],
+            $type['iconeii'],
+            $type['couleur'],
+            $type['actif'],
+            $type['ordre_affichage'],
+            $type['icone'],
+            $type['solde']
+        ]);
+        echo "  ✅ Type: {$type['nom']} (Solde: {$type['solde']} €)\n";
+    }
+    
     echo "\n🎉 Base de données initialisée avec succès !\n";
     echo "📁 Fichier de base de données: " . DB_PATH . "\n\n";
     

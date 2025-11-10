@@ -52,6 +52,9 @@ function showAchatsTab(tabName) {
         case 'categories':
             loadAchatsCategories();
             break;
+        case 'types':
+            loadAchatsTypes();
+            break;
         case 'rapports':
             loadAchatsRapports();
             break;
