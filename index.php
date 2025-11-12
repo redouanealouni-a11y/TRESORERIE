@@ -2052,55 +2052,6 @@
             }
         }
 
-        /* ✅ CORRECTION: Styles pour les boutons d'édition et suppression sur les cartes de types */
-        .type-card .flex.space-x-2.mt-3 {
-            position: absolute !important;
-            top: 10px !important;
-            right: 15px !important;
-            z-index: 10 !important;
-            display: flex !important;
-            gap: 8px !important;
-        }
-
-        .type-card button[type="button"] {
-            visibility: visible !important;
-            opacity: 1 !important;
-            pointer-events: auto !important;
-            background: rgba(255, 255, 255, 0.9) !important;
-            border: 1px solid #e5e7eb !important;
-            border-radius: 6px !important;
-            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06) !important;
-            transition: all 0.2s ease !important;
-            min-width: 36px !important;
-            height: 36px !important;
-            display: flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            cursor: pointer !important;
-        }
-
-        .type-card button[type="button"]:hover {
-            transform: translateY(-1px) !important;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
-        }
-
-        .type-card button[type="button"]:nth-child(1):hover {
-            background-color: rgba(59, 130, 246, 0.1) !important;
-            border-color: #3b82f6 !important;
-            color: #3b82f6 !important;
-        }
-
-        .type-card button[type="button"]:nth-child(2):hover {
-            background-color: rgba(239, 68, 68, 0.1) !important;
-            border-color: #ef4444 !important;
-            color: #ef4444 !important;
-        }
-
-        .type-card button[type="button"] i {
-            font-size: 14px !important;
-            line-height: 1 !important;
-        }
-
         /* ✅ CORRECTION: Modal déplaçable */
         #editTypeModal {
             position: fixed !important;

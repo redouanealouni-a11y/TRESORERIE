@@ -1061,38 +1061,39 @@ function generateTypeCard(type) {
              onclick="viewTypeDetails('${type.id}')">
             
             <!-- En-tête avec icône et code -->
-            <div class="p-6 pb-4" style="background: linear-gradient(135deg, ${couleur}15, ${couleur}05);">
-                <div class="flex items-start justify-between">
-                    <div class="flex items-center space-x-4">
-                        <div class="p-3 rounded-xl shadow-lg" style="background-color: ${couleur}; color: white;">
-                            <i class="${icone} text-xl"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-lg font-semibold text-gray-900">
-                                ${sanitize(type.nom)}
-                            </h3>
-                            <p class="text-sm text-gray-500">${sanitize(code)}</p>
-                        </div>
+            <div class="p-6 pb-4 relative" style="background: linear-gradient(135deg, ${couleur}15, ${couleur}05);">
+                
+                <!-- Boutons d'actions positionnés de manière absolue -->
+                <div class="absolute top-4 right-4 flex space-x-2">
+                    <button onclick="event.stopPropagation(); editType('${type.id}')" 
+                            class="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors shadow-sm"
+                            title="Modifier ce type"
+                            style="background: rgba(255, 255, 255, 0.9); border: 1px solid #e5e7eb;">
+                        <i class="fas fa-edit text-sm"></i>
+                    </button>
+                    <button onclick="event.stopPropagation(); deleteType('${type.id}', '${sanitize(type.nom)}')" 
+                            class="p-2 text-red-600 hover:bg-red-100 rounded-lg transition-colors shadow-sm"
+                            title="Supprimer ce type"
+                            style="background: rgba(255, 255, 255, 0.9); border: 1px solid #e5e7eb;">
+                        <i class="fas fa-trash text-sm"></i>
+                    </button>
+                </div>
+                
+                <div class="flex items-center space-x-4 pr-20">
+                    <div class="p-3 rounded-xl shadow-lg" style="background-color: ${couleur}; color: white;">
+                        <i class="${icone} text-xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="text-lg font-semibold text-gray-900">
+                            ${sanitize(type.nom)}
+                        </h3>
+                        <p class="text-sm text-gray-500">${sanitize(code)}</p>
                     </div>
                     <div class="text-right">
                         <div class="text-xl font-bold" style="color: ${couleur};">
                             ${soldeFormatted}
                         </div>
                         <div class="text-xs text-gray-500">Solde</div>
-                    </div>
-                    
-                    <!-- Icônes d'actions -->
-                    <div class="flex space-x-2 mt-3">
-                        <button onclick="event.stopPropagation(); editType('${type.id}')" 
-                                class="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors"
-                                title="Modifier ce type">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                        <button onclick="event.stopPropagation(); deleteType('${type.id}', '${sanitize(type.nom)}')" 
-                                class="p-2 text-red-600 hover:bg-red-100 rounded-lg transition-colors"
-                                title="Supprimer ce type">
-                            <i class="fas fa-trash"></i>
-                        </button>
                     </div>
                 </div>
             </div>
