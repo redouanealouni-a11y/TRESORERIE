@@ -1905,7 +1905,7 @@
 
         /* Modal Modification Type - Styles identiques au modal d'ajout */
         #editTypeModal .modal-content {
-            max-width: 700px !important;
+            max-width: 1000px !important;
             margin: 2% auto !important;
             background: white !important;
             border-radius: 12px !important;
@@ -1996,6 +1996,16 @@
         #editTypeModal .form-control:focus {
             outline: none !important;
             border-color: #2563eb !important;
+        }
+
+        /* Style spécifique pour les textareas du modal de modification */
+        #editTypeModal textarea.form-control {
+            min-height: 120px !important;
+            resize: vertical !important;
+            width: 100% !important;
+            padding: 0.75rem !important;
+            line-height: 1.5 !important;
+            overflow-y: auto !important;
         }
 
         #editTypeModal .modal-actions {
