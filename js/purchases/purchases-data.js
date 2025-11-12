@@ -1213,8 +1213,6 @@ function openEditTypeModal(type) {
     document.getElementById('editTypeId').value = type.id;
     document.getElementById('editNomType').value = type.nom || '';
     document.getElementById('editDescriptionType').value = type.description || '';
-    document.getElementById('editCouleurType').value = type.couleur || '#3B82F6';
-    document.getElementById('editCodeType').value = type.code || '';
     
     // Afficher le modal
     document.getElementById('editTypeModal').classList.add('show');

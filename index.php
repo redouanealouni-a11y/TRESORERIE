@@ -1903,40 +1903,39 @@
             border: 1px solid #fca5a5 !important;
         }
 
-        /* Modal Modification Type - Styles spécifiques */
+        /* Modal Modification Type - Styles identiques au modal d'ajout */
         #editTypeModal .modal-content {
-            max-width: 600px !important;
-            margin: 3% auto !important;
-            padding: 0 !important;
+            max-width: 500px !important;
+            margin: 2% auto !important;
+            background: white !important;
             border-radius: 12px !important;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
-            position: relative !important;
-            z-index: 1000 !important;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
+            overflow: hidden !important;
         }
 
         #editTypeModal .modal-header {
+            padding: 1.5rem 2rem 1rem 2rem !important;
+            border-bottom: 1px solid #e9ecef !important;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            color: white !important;
             display: flex !important;
             justify-content: space-between !important;
             align-items: center !important;
-            padding: 1.5rem 2rem 1rem 2rem !important;
-            border-bottom: 1px solid #e5e7eb !important;
-            background: #f8fafc !important;
-            border-radius: 12px 12px 0 0 !important;
         }
 
         #editTypeModal .modal-title {
             margin: 0 !important;
             font-size: 1.25rem !important;
             font-weight: 600 !important;
-            color: #1f2937 !important;
+            color: white !important;
         }
 
         #editTypeModal .close-btn {
-            background: none !important;
+            background: rgba(255, 255, 255, 0.2) !important;
             border: none !important;
             font-size: 1.5rem !important;
             cursor: pointer !important;
-            color: #6b7280 !important;
+            color: white !important;
             padding: 0 !important;
             width: 30px !important;
             height: 30px !important;
@@ -1945,111 +1944,96 @@
             justify-content: center !important;
             border-radius: 50% !important;
             transition: all 0.2s !important;
-            font-weight: 300 !important;
         }
 
         #editTypeModal .close-btn:hover {
-            background: #f3f4f6 !important;
-            color: #374151 !important;
+            background: rgba(255, 255, 255, 0.3) !important;
             transform: scale(1.1) !important;
         }
 
-        #editTypeModal form {
-            padding: 1.5rem 2rem !important;
+        #editTypeModal .message {
+            margin: 1rem 2rem 0 2rem !important;
+            padding: 1rem !important;
+            border-radius: 0.5rem !important;
+            margin-bottom: 1rem !important;
+            display: none !important;
+            font-weight: 500 !important;
+        }
+
+        #editTypeModal .message.success {
+            background-color: #d1fae5 !important;
+            color: #065f46 !important;
+            border: 1px solid #a7f3d0 !important;
+        }
+
+        #editTypeModal .message.error {
+            background-color: #fecaca !important;
+            color: #991b1b !important;
+            border: 1px solid #fca5a5 !important;
         }
 
         #editTypeModal .form-group {
             margin-bottom: 1.5rem !important;
         }
 
-        #editTypeModal .form-group label {
+        #editTypeModal .form-label {
             display: block !important;
             margin-bottom: 0.5rem !important;
-            font-weight: 500 !important;
-            color: #374151 !important;
-            font-size: 0.875rem !important;
+            font-weight: 600 !important;
+            color: #1f2937 !important;
         }
 
-        #editTypeModal .form-group input,
-        #editTypeModal .form-group textarea {
+        #editTypeModal .form-control {
             width: 100% !important;
             padding: 0.75rem !important;
-            border: 1px solid #d1d5db !important;
-            border-radius: 8px !important;
-            font-size: 0.875rem !important;
-            transition: border-color 0.15s ease-in-out !important;
+            border: 2px solid #e9ecef !important;
+            border-radius: 0.5rem !important;
+            font-size: 14px !important;
+            transition: border-color 0.2s !important;
             box-sizing: border-box !important;
         }
 
-        #editTypeModal .form-group input:focus,
-        #editTypeModal .form-group textarea:focus {
+        #editTypeModal .form-control:focus {
             outline: none !important;
-            border-color: #3b82f6 !important;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
+            border-color: #2563eb !important;
         }
 
         #editTypeModal .modal-actions {
             display: flex !important;
-            justify-content: flex-end !important;
             gap: 0.75rem !important;
+            justify-content: flex-end !important;
+            margin-top: 2rem !important;
+            padding-top: 1.5rem !important;
+            border-top: 1px solid #e9ecef !important;
             padding: 1rem 2rem 1.5rem 2rem !important;
-            border-top: 1px solid #e5e7eb !important;
-            background: #f8fafc !important;
-            border-radius: 0 0 12px 12px !important;
         }
 
-        #editTypeModal .modal-actions .btn {
+        #editTypeModal .btn {
             padding: 0.75rem 1.5rem !important;
-            border-radius: 8px !important;
-            font-size: 0.875rem !important;
-            font-weight: 500 !important;
-            cursor: pointer !important;
-            transition: all 0.15s ease-in-out !important;
             border: none !important;
-            min-width: 120px !important;
+            border-radius: 0.5rem !important;
+            cursor: pointer !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+            transition: all 0.2s !important;
         }
 
-        #editTypeModal .modal-actions .btn-secondary {
-            background: #f3f4f6 !important;
-            color: #374151 !important;
-        }
-
-        #editTypeModal .modal-actions .btn-secondary:hover {
-            background: #e5e7eb !important;
-        }
-
-        #editTypeModal .modal-actions .btn-primary {
-            background: #3b82f6 !important;
+        #editTypeModal .btn-primary {
+            background-color: #2563eb !important;
             color: white !important;
         }
 
-        #editTypeModal .modal-actions .btn-primary:hover {
-            background: #2563eb !important;
+        #editTypeModal .btn-primary:hover {
+            background-color: #1d4ed8 !important;
         }
 
-        #editTypeModal .modal-actions .btn:disabled {
-            opacity: 0.6 !important;
-            cursor: not-allowed !important;
+        #editTypeModal .btn-secondary {
+            background-color: #6b7280 !important;
+            color: white !important;
         }
 
-        #editTypeModal .message {
-            margin: 1rem 2rem 0 2rem !important;
-            padding: 0.75rem !important;
-            border-radius: 8px !important;
-            font-size: 0.875rem !important;
-            display: none !important;
-        }
-
-        #editTypeModal .message.success {
-            background: #d1fae5 !important;
-            color: #065f46 !important;
-            border: 1px solid #a7f3d0 !important;
-        }
-
-        #editTypeModal .message.error {
-            background: #fee2e2 !important;
-            color: #991b1b !important;
-            border: 1px solid #fecaca !important;
+        #editTypeModal .btn-secondary:hover {
+            background-color: #4b5563 !important;
         }
 
         @keyframes fadeIn {
@@ -6667,8 +6651,6 @@
                 const typeId = document.getElementById('editTypeId').value;
                 const nom = document.getElementById('editNomType').value.trim();
                 const description = document.getElementById('editDescriptionType').value.trim();
-                const couleur = document.getElementById('editCouleurType').value || '#3B82F6';
-                const code = document.getElementById('editCodeType').value.trim();
                 
                 const response = await fetch('api/master_data_update.php', {
                     method: 'POST',
@@ -6678,9 +6660,7 @@
                     body: JSON.stringify({
                         id: typeId,
                         nom: nom,
-                        description: description,
-                        couleur: couleur,
-                        code: code
+                        description: description
                     })
                 });
                 
@@ -6767,7 +6747,7 @@
         </div>
     </div>
 
-    <!-- Modal Modification Type -->
+    <!-- Modal Modification Type - Structure identique au modal d'ajout -->
     <div id="editTypeModal">
         <div class="modal-content">
             <div class="modal-header">
@@ -6789,22 +6769,12 @@
                     <label for="editDescriptionType" class="form-label">Description</label>
                     <textarea id="editDescriptionType" class="form-control" rows="3"></textarea>
                 </div>
-                
-                <div class="form-group">
-                    <label for="editCouleurType" class="form-label">Couleur</label>
-                    <input type="color" id="editCouleurType" class="form-control">
-                </div>
-                
-                <div class="form-group">
-                    <label for="editCodeType" class="form-label">Code</label>
-                    <input type="text" id="editCodeType" class="form-control" maxlength="10">
-                </div>
             </form>
             
             <div class="modal-actions">
                 <button type="button" class="btn btn-secondary" onclick="closeEditTypeModal()">Annuler</button>
                 <button type="button" id="btnModifier" class="btn btn-primary" onclick="updateType()">
-                    ✏️ Modifier
+                    💾 Enregistrer
                 </button>
             </div>
         </div>

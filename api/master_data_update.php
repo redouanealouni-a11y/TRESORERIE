@@ -70,8 +70,6 @@ try {
     $typeId = intval($input['id'] ?? 0);
     $nom = trim($input['nom'] ?? '');
     $description = trim($input['description'] ?? '');
-    $couleur = trim($input['couleur'] ?? '#3B82F6');
-    $code = trim($input['code'] ?? '');
     
     if (empty($typeId) || $typeId <= 0) {
         handleError('ID du type requis et valide', 400);
@@ -87,10 +85,6 @@ try {
     
     if (strlen($description) > 1000) {
         handleError('La description ne peut pas dépasser 1000 caractères', 400);
-    }
-    
-    if (strlen($code) > 10) {
-        handleError('Le code ne peut pas dépasser 10 caractères', 400);
     }
     
     // ✅ Vérifier que le type existe et appartient bien à idtype = 1
@@ -109,30 +103,12 @@ try {
     
     // ✅ Vérifier l'unicité du nom (sauf pour le type en cours de modification)
     $nameConflict = $db->fetchOne(
-        "SELECT id FROM master_data WHERE LOWER(nom) = LOWER(?) AND id = ? AND idtype = 1",
+        "SELECT id FROM master_data WHERE LOWER(nom) = LOWER(?) AND id != ? AND idtype = 1",
         [$nom, $typeId]
     );
     
     if ($nameConflict) {
         handleError('Un type avec ce nom existe déjà', 409);
-    }
-    
-    // ✅ Vérifier l'unicité du code (sauf pour le type en cours de modification)
-    if (!empty($code)) {
-        $codeConflict = $db->fetchOne(
-            "SELECT id FROM master_data WHERE LOWER(code) = LOWER(?) AND id != ? AND idtype = 1",
-            [$code, $typeId]
-        );
-        
-        if ($codeConflict) {
-            handleError('Un type avec ce code existe déjà', 409);
-        }
-    } else {
-        // Si pas de code fourni, générer un code basé sur le nom
-        $code = strtoupper(substr(preg_replace('/[^a-zA-Z0-9]/', '', $nom), 0, 8));
-        if (empty($code)) {
-            $code = 'TYPE' . time();
-        }
     }
     
     // ✅ Commencer une transaction pour la sécurité
@@ -145,19 +121,15 @@ try {
             SET 
                 nom = :nom,
                 description = :description,
-                code = :code,
-                couleur = :couleur,
                 updated_at = NOW()
             WHERE id = :id AND idtype = 1
-            RETURNING id, nom, code
+            RETURNING id, nom, description, code, couleur, actif, couleur, solde, ordre_affichage
         ";
         
         $stmt = $db->query($sql, [
             'id' => $typeId,
             'nom' => $nom,
-            'description' => $description,
-            'code' => $code,
-            'couleur' => $couleur
+            'description' => $description
         ]);
         
         $result = $stmt->fetch();
@@ -170,20 +142,13 @@ try {
         $db->commit();
         
         // ✅ Log de modification pour audit
-        error_log("Type modifié: ID={$typeId}, Nom={$nom}, Code={$code}");
+        error_log("Type modifié: ID={$typeId}, Nom={$nom}");
         
         // ✅ Retourner la réponse de succès
         jsonResponse([
             'success' => true,
             'message' => 'Type modifié avec succès',
-            'data' => [
-                'id' => $result['id'],
-                'nom' => $result['nom'],
-                'code' => $result['code'],
-                'description' => $description,
-                'couleur' => $couleur,
-                'updated_at' => date('Y-m-d H:i:s')
-            ]
+            'data' => $result
         ]);
 
     } catch (Exception $e) {
