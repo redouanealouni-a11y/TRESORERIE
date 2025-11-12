@@ -1726,6 +1726,198 @@
                 margin: 0.5rem 0;
             }
         }
+
+        /* ========== BOUTON "NOUVEAU TYPE" - STYLE TRESORERIE ========== */
+        #btnNouveauType {
+            background-color: #28a745 !important;
+            color: white !important;
+            border: none !important;
+            padding: 0.5rem 1rem !important;
+            border-radius: 0.5rem !important;
+            cursor: pointer !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 0.5rem !important;
+            transition: all 0.3s ease !important;
+            box-shadow: 0 2px 4px rgba(40, 167, 69, 0.2) !important;
+            position: relative !important;
+            z-index: 1000 !important;
+        }
+
+        #btnNouveauType:hover {
+            background-color: #218838 !important;
+            color: white !important;
+            transform: translateY(-1px) !important;
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3) !important;
+        }
+
+        /* ========== MODAL "NOUVEAU TYPE" - STYLE TRESORERIE ========== */
+        #nouveauTypeModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        #nouveauTypeModal.show {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+
+        #nouveauTypeModal .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s ease;
+        }
+
+        #nouveauTypeModal .modal-header {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            margin-bottom: 1.5rem !important;
+            padding-bottom: 1rem !important;
+            border-bottom: 1px solid #e9ecef !important;
+        }
+
+        #nouveauTypeModal .modal-title {
+            margin: 0 !important;
+            font-size: 1.25rem !important;
+            color: #1f2937 !important;
+            font-weight: 600 !important;
+        }
+
+        #nouveauTypeModal .close-btn {
+            background: none !important;
+            border: none !important;
+            font-size: 1.5rem !important;
+            cursor: pointer !important;
+            color: #6b7280 !important;
+            padding: 0 !important;
+            width: 30px !important;
+            height: 30px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            border-radius: 50% !important;
+            transition: all 0.2s !important;
+        }
+
+        #nouveauTypeModal .close-btn:hover {
+            background: #f3f4f6 !important;
+            color: #ef4444 !important;
+        }
+
+        #nouveauTypeModal .form-group {
+            margin-bottom: 1.5rem !important;
+        }
+
+        #nouveauTypeModal .form-label {
+            display: block !important;
+            margin-bottom: 0.5rem !important;
+            font-weight: 600 !important;
+            color: #1f2937 !important;
+        }
+
+        #nouveauTypeModal .form-control {
+            width: 100% !important;
+            padding: 0.75rem !important;
+            border: 2px solid #e9ecef !important;
+            border-radius: 0.5rem !important;
+            font-size: 14px !important;
+            transition: border-color 0.2s !important;
+            box-sizing: border-box !important;
+        }
+
+        #nouveauTypeModal .form-control:focus {
+            outline: none !important;
+            border-color: #2563eb !important;
+        }
+
+        #nouveauTypeModal .modal-actions {
+            display: flex !important;
+            gap: 0.75rem !important;
+            justify-content: flex-end !important;
+            margin-top: 2rem !important;
+            padding-top: 1.5rem !important;
+            border-top: 1px solid #e9ecef !important;
+        }
+
+        #nouveauTypeModal .btn {
+            padding: 0.75rem 1.5rem !important;
+            border: none !important;
+            border-radius: 0.5rem !important;
+            cursor: pointer !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+            transition: all 0.2s !important;
+        }
+
+        #nouveauTypeModal .btn-primary {
+            background-color: #2563eb !important;
+            color: white !important;
+        }
+
+        #nouveauTypeModal .btn-primary:hover {
+            background-color: #1d4ed8 !important;
+        }
+
+        #nouveauTypeModal .btn-secondary {
+            background-color: #6b7280 !important;
+            color: white !important;
+        }
+
+        #nouveauTypeModal .btn-secondary:hover {
+            background-color: #4b5563 !important;
+        }
+
+        #nouveauTypeModal .message {
+            padding: 1rem !important;
+            border-radius: 0.5rem !important;
+            margin-bottom: 1rem !important;
+            display: none !important;
+            font-weight: 500 !important;
+        }
+
+        #nouveauTypeModal .message.success {
+            background-color: #d1fae5 !important;
+            color: #065f46 !important;
+            border: 1px solid #a7f3d0 !important;
+        }
+
+        #nouveauTypeModal .message.error {
+            background-color: #fecaca !important;
+            color: #991b1b !important;
+            border: 1px solid #fca5a5 !important;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(-50px) scale(0.9); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            }
+        }
     </style>
 </head>
 <body class="bg-gray-100 font-sans">
@@ -4299,6 +4491,9 @@
                                 <button onclick="loadAchatsTypes()" class="px-4 py-2 text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors" title="Actualiser">
                                     <i class="fas fa-sync-alt mr-2"></i>Actualiser
                                 </button>
+                                <button id="btnNouveauType" onclick="openNouveauTypeModal()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors" title="Ajouter un nouveau type">
+                                    <i class="fas fa-plus mr-2"></i>Nouveau Type
+                                </button>
                             </div>
                         </div>
 
@@ -6119,5 +6314,177 @@
     <script src="js/purchases/purchases-navigation.js"></script>
     <script src="js/purchases/purchases-data.js"></script>
     <script src="js/purchases/purchases-save.js"></script>
+
+    <!-- JavaScript pour Bouton "Nouveau Type" -->
+    <script>
+        // ========== GESTION BOUTON "NOUVEAU TYPE" ==========
+        
+        // Modal functions
+        function openNouveauTypeModal() {
+            console.log('🟢 Ouverture du modal Nouveau Type');
+            document.getElementById('nouveauTypeModal').classList.add('show');
+            setTimeout(() => {
+                document.getElementById('nomType').focus();
+            }, 100);
+        }
+
+        function closeNouveauTypeModal() {
+            console.log('🟢 Fermeture du modal');
+            document.getElementById('nouveauTypeModal').classList.remove('show');
+            resetNouveauTypeForm();
+        }
+
+        function resetNouveauTypeForm() {
+            const form = document.getElementById('nouveauTypeForm');
+            if (form) form.reset();
+            
+            // Cache le message
+            hideNouveauTypeMessage();
+            
+            // Réactive le bouton
+            const btnEnregistrer = document.getElementById('btnEnregistrer');
+            if (btnEnregistrer) {
+                btnEnregistrer.disabled = false;
+                btnEnregistrer.innerHTML = '💾 Enregistrer';
+            }
+        }
+
+        // Messages functions
+        function showNouveauTypeMessage(text, type = 'success') {
+            const message = document.getElementById('nouveauTypeMessage');
+            if (message) {
+                message.textContent = text;
+                message.className = `message ${type}`;
+                message.style.display = 'block';
+                
+                setTimeout(() => {
+                    hideNouveauTypeMessage();
+                }, 5000);
+            }
+        }
+
+        function hideNouveauTypeMessage() {
+            const message = document.getElementById('nouveauTypeMessage');
+            if (message) {
+                message.style.display = 'none';
+            }
+        }
+
+        // Validation
+        function validateNouveauType() {
+            const nom = document.getElementById('nomType').value.trim();
+            
+            if (!nom) {
+                showNouveauTypeMessage('❌ Le nom du type est obligatoire', 'error');
+                return false;
+            }
+            
+            if (nom.length < 2) {
+                showNouveauTypeMessage('❌ Le nom doit contenir au moins 2 caractères', 'error');
+                return false;
+            }
+            
+            return true;
+        }
+
+        // Save function
+        async function saveNewType() {
+            if (!validateNouveauType()) {
+                return;
+            }
+            
+            const btnEnregistrer = document.getElementById('btnEnregistrer');
+            btnEnregistrer.disabled = true;
+            btnEnregistrer.innerHTML = '⏳ Enregistrement...';
+            
+            try {
+                const nom = document.getElementById('nomType').value.trim();
+                const description = document.getElementById('descriptionType').value.trim();
+                
+                const response = await fetch('api/master_data.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'add',
+                        name: nom,
+                        description: description
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNouveauTypeMessage(`✅ Type "${nom}" créé avec succès !`, 'success');
+                    closeNouveauTypeModal();
+                    
+                    // Actualise la liste des types (utilise la fonction existante)
+                    if (typeof loadAchatsTypes === 'function') {
+                        setTimeout(() => {
+                            loadAchatsTypes();
+                        }, 500);
+                    } else {
+                        // Fallback : recharge la page
+                        setTimeout(() => location.reload(), 1000);
+                    }
+                } else {
+                    showNouveauTypeMessage(`❌ Erreur: ${data.message || 'Erreur inconnue'}`, 'error');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showNouveauTypeMessage('❌ Erreur de connexion', 'error');
+            } finally {
+                btnEnregistrer.disabled = false;
+                btnEnregistrer.innerHTML = '💾 Enregistrer';
+            }
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('✅ Script Nouveau Type TRESORERIE initialisé');
+            
+            // Ferme le modal en cliquant sur l'arrière-plan
+            const modal = document.getElementById('nouveauTypeModal');
+            if (modal) {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        closeNouveauTypeModal();
+                    }
+                });
+            }
+        });
+    </script>
+
+    <!-- Modal Nouveau Type -->
+    <div id="nouveauTypeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Ajouter un Nouveau Type</h3>
+                <button class="close-btn" onclick="closeNouveauTypeModal()">&times;</button>
+            </div>
+            
+            <div id="nouveauTypeMessage" class="message"></div>
+            
+            <form id="nouveauTypeForm">
+                <div class="form-group">
+                    <label for="nomType" class="form-label">Nom du type *</label>
+                    <input type="text" id="nomType" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="descriptionType" class="form-label">Description</label>
+                    <textarea id="descriptionType" class="form-control" rows="3"></textarea>
+                </div>
+            </form>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeNouveauTypeModal()">Annuler</button>
+                <button type="button" id="btnEnregistrer" class="btn btn-primary" onclick="saveNewType()">
+                    💾 Enregistrer
+                </button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
