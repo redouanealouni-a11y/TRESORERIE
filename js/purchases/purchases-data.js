@@ -1179,24 +1179,51 @@ async function deleteType(typeId, typeName) {
 async function editType(typeId) {
     console.log('✏️ Modification type:', typeId);
     
+    // Vérifier que l'ID est valide
+    if (!typeId || typeId === 'undefined' || typeId === 'null') {
+        showNotification('❌ ID du type invalide', 'error');
+        return;
+    }
+    
+    // Afficher une notification de chargement
+    showNotification('🔄 Récupération des données du type...', 'info');
+    
     try {
         // Récupérer les données actuelles du type
+        console.log('📡 Appel API: api/master_data.php?id=' + typeId);
         const response = await fetch(`api/master_data.php?id=${typeId}`);
-        const data = await response.json();
         
-        if (!data.success || !data.data) {
-            showNotification('❌ Impossible de récupérer les données du type', 'error');
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        console.log('📋 Données reçues:', data);
+        
+        if (!data.success) {
+            showNotification('❌ Erreur API: ' + (data.message || 'Impossible de récupérer les données'), 'error');
+            return;
+        }
+        
+        if (!data.data) {
+            showNotification('❌ Aucune donnée reçue pour ce type', 'error');
             return;
         }
         
         const type = data.data;
+        console.log('✅ Type récupéré:', type);
         
-        // Créer et afficher le modal de modification
-        openEditTypeModal(type);
+        // Fermer la notification de chargement
+        showNotification('✅ Données chargées, ouverture du modal...', 'success');
+        
+        // Créer et afficher le modal de modification avec les données
+        setTimeout(() => {
+            openEditTypeModal(type);
+        }, 200); // Petit délai pour laisser le temps à la notification de s'afficher
         
     } catch (error) {
-        console.error('Erreur modification:', error);
-        showNotification('❌ Erreur de connexion lors de la récupération des données', 'error');
+        console.error('❌ Erreur modification:', error);
+        showNotification('❌ Erreur de connexion: ' + error.message, 'error');
     }
 }
 
@@ -1205,22 +1232,74 @@ async function editType(typeId) {
  * @param {Object} type - Données du type
  */
 function openEditTypeModal(type) {
-    // Créer le modal s'il n'existe pas encore
-    if (!document.getElementById('editTypeModal')) {
-        createEditTypeModal();
+    console.log('🎯 Ouverture modal avec type:', type);
+    
+    // Vérifier que le modal existe (il est défini statiquement dans index.php)
+    const modal = document.getElementById('editTypeModal');
+    if (!modal) {
+        console.error('❌ Modal editTypeModal non trouvé dans le DOM');
+        showNotification('❌ Erreur: Modal de modification non disponible', 'error');
+        return;
     }
     
+    // Vérifier que tous les champs existent
+    const typeIdField = document.getElementById('editTypeId');
+    const nomField = document.getElementById('editNomType');
+    const descriptionField = document.getElementById('editDescriptionType');
+    
+    if (!typeIdField || !nomField || !descriptionField) {
+        console.error('❌ Champs du modal non trouvés:', {
+            editTypeId: !!typeIdField,
+            editNomType: !!nomField,
+            editDescriptionType: !!descriptionField
+        });
+        return;
+    }
+    
+    console.log('📝 Pré-remplissage des champs:');
+    
     // Remplir les champs avec les données actuelles
-    document.getElementById('editTypeId').value = type.id;
-    document.getElementById('editNomType').value = type.nom || '';
-    document.getElementById('editDescriptionType').value = type.description || '';
+    try {
+        typeIdField.value = type.id || '';
+        console.log('  ✓ ID:', type.id);
+        
+        nomField.value = type.nom || '';
+        console.log('  ✓ Nom:', type.nom);
+        
+        descriptionField.value = type.description || '';
+        console.log('  ✓ Description:', type.description);
+        
+        // Log du contenu des champs après assignment
+        console.log('🔍 État des champs après pré-remplissage:');
+        console.log('  - editTypeId.value:', typeIdField.value);
+        console.log('  - editNomType.value:', nomField.value);
+        console.log('  - editDescriptionType.value:', descriptionField.value);
+        
+    } catch (error) {
+        console.error('❌ Erreur lors du pré-remplissage:', error);
+        showNotification('❌ Erreur lors du pré-remplissage du formulaire', 'error');
+        return;
+    }
     
     // Afficher le modal
-    document.getElementById('editTypeModal').classList.add('show');
+    console.log('🎨 Affichage du modal...');
+    modal.classList.add('show');
     
+    // Focus sur le champ nom avec un délai pour s'assurer que le modal est visible
     setTimeout(() => {
-        document.getElementById('editNomType').focus();
-    }, 100);
+        console.log('🔍 Focus sur le champ nom');
+        nomField.focus();
+        
+        // Sélectionner tout le texte pour faciliter la modification
+        nomField.select();
+        
+        // Vérifier l'état final
+        console.log('✅ État final du modal:');
+        console.log('  - Modal visible:', modal.classList.contains('show'));
+        console.log('  - Champ nom.focused:', document.activeElement === nomField);
+    }, 150);
+    
+    console.log('✅ Modal de modification ouvert avec succès');
 }
 
 /**
