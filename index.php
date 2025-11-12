@@ -1905,7 +1905,7 @@
 
         /* Modal Modification Type - Styles identiques au modal d'ajout */
         #editTypeModal .modal-content {
-            max-width: 500px !important;
+            max-width: 700px !important;
             margin: 2% auto !important;
             background: white !important;
             border-radius: 12px !important;
