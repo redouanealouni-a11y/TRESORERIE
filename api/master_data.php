@@ -54,11 +54,56 @@ try {
     $db = Database::getInstance();
     $method = $_SERVER['REQUEST_METHOD'];
     
-    // Debug: log des paramètres reçus
-    error_log("🔍 API types: method={$method}, action=" . ($_GET['action'] ?? 'null'));
+    // 🔍 Debug: log des paramètres reçus
+    error_log("🔍 API types: method={$method}, action=" . ($_GET['action'] ?? 'null') . ", id=" . ($_GET['id'] ?? 'null'));
     
-    // GET /api/master_data - Récupérer tous les types d'achats (idtype = 1)
-    if ($method === 'GET' && (!isset($_GET['action']) || $_GET['action'] === null)) {
+    // ✅ PRIORITÉ: Récupérer un type par ID (si id est présent)
+    if ($method === 'GET' && isset($_GET['id'])) {
+        $id = $_GET['id'];
+        
+        // Validation de l'ID (peut être UUID ou numérique)
+        if (empty($id) || $id === 'undefined' || $id === 'null') {
+            handleError('ID du type requis et valide', 400);
+        }
+        
+        // Validation UUID (format standard) ou numérique
+        $isValidUUID = preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $id);
+        $isNumeric = is_numeric($id);
+        
+        if (!$isValidUUID && !$isNumeric) {
+            handleError('ID doit être un UUID valide ou un nombre', 400);
+        }
+        
+        // Utiliser l'ID directement (pas de conversion intval)
+        $type = $db->fetchOne(
+            "SELECT 
+                id,
+                idtype,
+                code,
+                nom,
+                description,
+                iconeii,
+                couleur,
+                actif,
+                ordre_affichage,
+                created_at,
+                updated_at,
+                icone,
+                solde
+            FROM master_data 
+            WHERE id = ? AND idtype = 1",
+            [$id]
+        );
+
+        if (!$type) {
+            handleError('Type non trouvé avec ID: ' . $id, 404);
+        }
+
+        jsonResponse(['success' => true, 'data' => $type]);
+    }
+    
+    // ✅ Récupérer tous les types d'achats (si aucun id)
+    elseif ($method === 'GET' && (!isset($_GET['action']) || $_GET['action'] === null)) {
         $includeInactive = $_GET['include_inactive'] ?? false;
         
         $whereClause = $includeInactive ? "idtype = 1" : "idtype = 1 AND (actif IS NULL OR actif = true)";
@@ -108,51 +153,6 @@ try {
             'count' => count($formatted_types),
             'total' => count($formatted_types)
         ]);
-    }
-    
-    // GET /api/master_data?id={id} - Récupérer un type par ID (UUID ou numérique)
-    elseif ($method === 'GET' && isset($_GET['id'])) {
-        $id = $_GET['id'];
-        
-        // Validation de l'ID (peut être UUID ou numérique)
-        if (empty($id) || $id === 'undefined' || $id === 'null') {
-            handleError('ID du type requis et valide', 400);
-        }
-        
-        // Validation UUID (format standard) ou numérique
-        $isValidUUID = preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $id);
-        $isNumeric = is_numeric($id);
-        
-        if (!$isValidUUID && !$isNumeric) {
-            handleError('ID doit être un UUID valide ou un nombre', 400);
-        }
-        
-        // Utiliser l'ID directement (pas de conversion intval)
-        $type = $db->fetchOne(
-            "SELECT 
-                id,
-                idtype,
-                code,
-                nom,
-                description,
-                iconeii,
-                couleur,
-                actif,
-                ordre_affichage,
-                created_at,
-                updated_at,
-                icone,
-                solde
-            FROM master_data 
-            WHERE id = ? AND idtype = 1",
-            [$id]
-        );
-
-        if (!$type) {
-            handleError('Type non trouvé avec ID: ' . $id, 404);
-        }
-
-        jsonResponse(['success' => true, 'data' => $type]);
     }
     
     else {
