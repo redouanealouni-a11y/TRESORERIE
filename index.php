@@ -6401,14 +6401,13 @@
                 const nom = document.getElementById('nomType').value.trim();
                 const description = document.getElementById('descriptionType').value.trim();
                 
-                const response = await fetch('api/master_data.php', {
+                const response = await fetch('api/master_data_add.php', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify({
-                        action: 'add',
-                        name: nom,
+                        nom: nom,
                         description: description
                     })
                 });
@@ -6416,7 +6415,7 @@
                 const data = await response.json();
                 
                 if (data.success) {
-                    showNouveauTypeMessage(`✅ Type "${nom}" créé avec succès !`, 'success');
+                    showNouveauTypeMessage(`✅ Type "${nom}" créé avec succès ! (ID: ${data.data.id}, Couleur: ${data.data.couleur}, Actif: ${data.data.actif ? 'Oui' : 'Non'})`, 'success');
                     closeNouveauTypeModal();
                     
                     // Actualise la liste des types (utilise la fonction existante)
