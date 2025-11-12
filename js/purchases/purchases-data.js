@@ -1218,16 +1218,25 @@ async function editType(typeId) {
         console.log('  - type.id:', type.id, '(type:', typeof type.id + ')');
         console.log('  - type.nom:', type.nom, '(type:', typeof type.nom + ')');
         console.log('  - type.description:', type.description, '(type:', typeof type.description + ')');
+        console.log('  - type.code:', type.code, '(type:', typeof type.code + ')');
         
-        // Convertir l'UUID en string si nécessaire
-        const typeId = type.id ? String(type.id) : '';
+        // Convertir l'UUID en string si nécessaire (utiliser un nom différent)
+        const convertedTypeId = type.id ? String(type.id) : '';
         const nomValue = type.nom || '';
         const descriptionValue = type.description || '';
+        const codeValue = type.code || '';
         
         console.log('🔄 Valeurs converties:');
-        console.log('  - ID (string):', typeId);
+        console.log('  - ID (string):', convertedTypeId);
         console.log('  - Nom:', nomValue);
         console.log('  - Description:', descriptionValue);
+        console.log('  - Code:', codeValue);
+        
+        // Vérifier que toutes les données importantes sont présentes
+        if (!convertedTypeId || !nomValue) {
+            showNotification('❌ Données incomplètes pour ce type', 'error');
+            return;
+        }
         
         // Fermer la notification de chargement
         showNotification('✅ Données chargées, ouverture du modal...', 'success');
@@ -1235,7 +1244,7 @@ async function editType(typeId) {
         // Créer et afficher le modal de modification avec les données
         setTimeout(() => {
             openEditTypeModal({
-                id: typeId,
+                id: convertedTypeId,
                 nom: nomValue,
                 description: descriptionValue
             });
