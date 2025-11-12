@@ -1080,6 +1080,20 @@ function generateTypeCard(type) {
                         </div>
                         <div class="text-xs text-gray-500">Solde</div>
                     </div>
+                    
+                    <!-- Icônes d'actions -->
+                    <div class="flex space-x-2 mt-3">
+                        <button onclick="event.stopPropagation(); editType('${type.id}')" 
+                                class="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors"
+                                title="Modifier ce type">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="event.stopPropagation(); deleteType('${type.id}', '${sanitize(type.nom)}')" 
+                                class="p-2 text-red-600 hover:bg-red-100 rounded-lg transition-colors"
+                                title="Supprimer ce type">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
             
@@ -1115,11 +1129,105 @@ function viewTypeDetails(typeId) {
 }
 
 /**
+ * Supprime un type
+ * @param {string} typeId - ID du type
+ * @param {string} typeName - Nom du type
+ */
+async function deleteType(typeId, typeName) {
+    console.log('🗑️ Suppression type:', typeId, typeName);
+    
+    // Confirmation avant suppression
+    if (!confirm(`Êtes-vous sûr de vouloir supprimer le type "${typeName}" ?\n\nCette action est irréversible.`)) {
+        return;
+    }
+    
+    try {
+        const response = await fetch('api/master_data_delete.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                id: typeId
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            showNotification(`✅ Type "${typeName}" supprimé avec succès`, 'success');
+            // Recharger la liste des types
+            if (typeof loadAchatsTypes === 'function') {
+                loadAchatsTypes();
+            } else {
+                location.reload();
+            }
+        } else {
+            showNotification(`❌ Erreur: ${data.message || 'Erreur inconnue'}`, 'error');
+        }
+    } catch (error) {
+        console.error('Erreur suppression:', error);
+        showNotification('❌ Erreur de connexion lors de la suppression', 'error');
+    }
+}
+
+/**
  * Modifie un type
  * @param {string} typeId - ID du type
  */
-function editType(typeId) {
+async function editType(typeId) {
     console.log('✏️ Modification type:', typeId);
-    // TODO: Implémenter la modification du type
-    showNotification('Fonctionnalité de modification en cours de développement', 'info');
+    
+    try {
+        // Récupérer les données actuelles du type
+        const response = await fetch(`api/master_data.php?id=${typeId}`);
+        const data = await response.json();
+        
+        if (!data.success || !data.data) {
+            showNotification('❌ Impossible de récupérer les données du type', 'error');
+            return;
+        }
+        
+        const type = data.data;
+        
+        // Créer et afficher le modal de modification
+        openEditTypeModal(type);
+        
+    } catch (error) {
+        console.error('Erreur modification:', error);
+        showNotification('❌ Erreur de connexion lors de la récupération des données', 'error');
+    }
+}
+
+/**
+ * Ouvre le modal de modification d'un type
+ * @param {Object} type - Données du type
+ */
+function openEditTypeModal(type) {
+    // Créer le modal s'il n'existe pas encore
+    if (!document.getElementById('editTypeModal')) {
+        createEditTypeModal();
+    }
+    
+    // Remplir les champs avec les données actuelles
+    document.getElementById('editTypeId').value = type.id;
+    document.getElementById('editNomType').value = type.nom || '';
+    document.getElementById('editDescriptionType').value = type.description || '';
+    document.getElementById('editCouleurType').value = type.couleur || '#3B82F6';
+    document.getElementById('editCodeType').value = type.code || '';
+    
+    // Afficher le modal
+    document.getElementById('editTypeModal').classList.add('show');
+    
+    setTimeout(() => {
+        document.getElementById('editNomType').focus();
+    }, 100);
+}
+
+/**
+ * Crée le modal de modification s'il n'existe pas
+ */
+function createEditTypeModal() {
+    // Cette fonction est maintenant gérée directement dans index.php
+    console.log('Modal de modification déjà créé');
 }

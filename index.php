@@ -6439,6 +6439,128 @@
             }
         }
 
+        // ========== GESTION MODAL "MODIFIER TYPE" ==========
+        
+        // Modal functions pour modification
+        function closeEditTypeModal() {
+            console.log('🟢 Fermeture du modal modification');
+            const modal = document.getElementById('editTypeModal');
+            if (modal) {
+                modal.classList.remove('show');
+            }
+            resetEditTypeForm();
+        }
+
+        function resetEditTypeForm() {
+            const form = document.getElementById('editTypeForm');
+            if (form) form.reset();
+            
+            // Cache le message
+            hideEditTypeMessage();
+            
+            // Réactive le bouton
+            const btnModifier = document.getElementById('btnModifier');
+            if (btnModifier) {
+                btnModifier.disabled = false;
+                btnModifier.innerHTML = '✏️ Modifier';
+            }
+        }
+
+        // Messages functions pour modification
+        function showEditTypeMessage(text, type = 'success') {
+            const message = document.getElementById('editTypeMessage');
+            if (message) {
+                message.textContent = text;
+                message.className = `message ${type}`;
+                message.style.display = 'block';
+                
+                setTimeout(() => {
+                    hideEditTypeMessage();
+                }, 5000);
+            }
+        }
+
+        function hideEditTypeMessage() {
+            const message = document.getElementById('editTypeMessage');
+            if (message) {
+                message.style.display = 'none';
+            }
+        }
+
+        // Validation pour modification
+        function validateEditType() {
+            const nom = document.getElementById('editNomType').value.trim();
+            
+            if (!nom) {
+                showEditTypeMessage('❌ Le nom du type est obligatoire', 'error');
+                return false;
+            }
+            
+            if (nom.length < 2) {
+                showEditTypeMessage('❌ Le nom doit contenir au moins 2 caractères', 'error');
+                return false;
+            }
+            
+            return true;
+        }
+
+        // Update function
+        async function updateType() {
+            if (!validateEditType()) {
+                return;
+            }
+            
+            const btnModifier = document.getElementById('btnModifier');
+            btnModifier.disabled = true;
+            btnModifier.innerHTML = '⏳ Modification...';
+            
+            try {
+                const typeId = document.getElementById('editTypeId').value;
+                const nom = document.getElementById('editNomType').value.trim();
+                const description = document.getElementById('editDescriptionType').value.trim();
+                const couleur = document.getElementById('editCouleurType').value || '#3B82F6';
+                const code = document.getElementById('editCodeType').value.trim();
+                
+                const response = await fetch('api/master_data_update.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        id: typeId,
+                        nom: nom,
+                        description: description,
+                        couleur: couleur,
+                        code: code
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showEditTypeMessage(`✅ Type modifié avec succès !`, 'success');
+                    closeEditTypeModal();
+                    
+                    // Actualise la liste des types
+                    if (typeof loadAchatsTypes === 'function') {
+                        setTimeout(() => {
+                            loadAchatsTypes();
+                        }, 500);
+                    } else {
+                        setTimeout(() => location.reload(), 1000);
+                    }
+                } else {
+                    showEditTypeMessage(`❌ Erreur: ${data.message || 'Erreur inconnue'}`, 'error');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showEditTypeMessage('❌ Erreur de connexion', 'error');
+            } finally {
+                btnModifier.disabled = false;
+                btnModifier.innerHTML = '✏️ Modifier';
+            }
+        }
+
         // Initialisation
         document.addEventListener('DOMContentLoaded', function() {
             console.log('✅ Script Nouveau Type TRESORERIE initialisé');
@@ -6449,6 +6571,16 @@
                 modal.addEventListener('click', function(e) {
                     if (e.target === this) {
                         closeNouveauTypeModal();
+                    }
+                });
+            }
+            
+            // Ferme le modal de modification en cliquant sur l'arrière-plan
+            const editModal = document.getElementById('editTypeModal');
+            if (editModal) {
+                editModal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        closeEditTypeModal();
                     }
                 });
             }
@@ -6481,6 +6613,49 @@
                 <button type="button" class="btn btn-secondary" onclick="closeNouveauTypeModal()">Annuler</button>
                 <button type="button" id="btnEnregistrer" class="btn btn-primary" onclick="saveNewType()">
                     💾 Enregistrer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Modification Type -->
+    <div id="editTypeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Modifier le Type</h3>
+                <button class="close-btn" onclick="closeEditTypeModal()">&times;</button>
+            </div>
+            
+            <div id="editTypeMessage" class="message"></div>
+            
+            <form id="editTypeForm">
+                <input type="hidden" id="editTypeId">
+                
+                <div class="form-group">
+                    <label for="editNomType" class="form-label">Nom du type *</label>
+                    <input type="text" id="editNomType" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editDescriptionType" class="form-label">Description</label>
+                    <textarea id="editDescriptionType" class="form-control" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editCouleurType" class="form-label">Couleur</label>
+                    <input type="color" id="editCouleurType" class="form-control">
+                </div>
+                
+                <div class="form-group">
+                    <label for="editCodeType" class="form-label">Code</label>
+                    <input type="text" id="editCodeType" class="form-control" maxlength="10">
+                </div>
+            </form>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeEditTypeModal()">Annuler</button>
+                <button type="button" id="btnModifier" class="btn btn-primary" onclick="updateType()">
+                    ✏️ Modifier
                 </button>
             </div>
         </div>
