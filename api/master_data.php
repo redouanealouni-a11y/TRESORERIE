@@ -110,19 +110,24 @@ try {
         ]);
     }
     
-    // GET /api/master_data?id={id} - Récupérer un type par ID
+    // GET /api/master_data?id={id} - Récupérer un type par ID (UUID ou numérique)
     elseif ($method === 'GET' && isset($_GET['id'])) {
         $id = $_GET['id'];
         
-        // Validation de l'ID
+        // Validation de l'ID (peut être UUID ou numérique)
         if (empty($id) || $id === 'undefined' || $id === 'null') {
             handleError('ID du type requis et valide', 400);
         }
         
-        if (!is_numeric($id) || intval($id) <= 0) {
-            handleError('ID doit être un nombre positif', 400);
+        // Validation UUID (format standard) ou numérique
+        $isValidUUID = preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $id);
+        $isNumeric = is_numeric($id);
+        
+        if (!$isValidUUID && !$isNumeric) {
+            handleError('ID doit être un UUID valide ou un nombre', 400);
         }
         
+        // Utiliser l'ID directement (pas de conversion intval)
         $type = $db->fetchOne(
             "SELECT 
                 id,
@@ -140,7 +145,7 @@ try {
                 solde
             FROM master_data 
             WHERE id = ? AND idtype = 1",
-            [intval($id)]
+            [$id]
         );
 
         if (!$type) {
