@@ -2051,6 +2051,99 @@
                 transform: translateY(0) scale(1); 
             }
         }
+
+        /* ✅ CORRECTION: Styles pour les boutons d'édition et suppression sur les cartes de types */
+        .type-card .flex.space-x-2.mt-3 {
+            position: absolute !important;
+            top: 10px !important;
+            right: 15px !important;
+            z-index: 10 !important;
+            display: flex !important;
+            gap: 8px !important;
+        }
+
+        .type-card button[type="button"] {
+            visibility: visible !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            background: rgba(255, 255, 255, 0.9) !important;
+            border: 1px solid #e5e7eb !important;
+            border-radius: 6px !important;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06) !important;
+            transition: all 0.2s ease !important;
+            min-width: 36px !important;
+            height: 36px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            cursor: pointer !important;
+        }
+
+        .type-card button[type="button"]:hover {
+            transform: translateY(-1px) !important;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+        }
+
+        .type-card button[type="button"]:nth-child(1):hover {
+            background-color: rgba(59, 130, 246, 0.1) !important;
+            border-color: #3b82f6 !important;
+            color: #3b82f6 !important;
+        }
+
+        .type-card button[type="button"]:nth-child(2):hover {
+            background-color: rgba(239, 68, 68, 0.1) !important;
+            border-color: #ef4444 !important;
+            color: #ef4444 !important;
+        }
+
+        .type-card button[type="button"] i {
+            font-size: 14px !important;
+            line-height: 1 !important;
+        }
+
+        /* ✅ CORRECTION: Modal déplaçable */
+        #editTypeModal {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            z-index: 9999 !important;
+            display: none !important;
+        }
+
+        #editTypeModal.show {
+            display: block !important;
+        }
+
+        #editTypeModal .modal-content {
+            position: absolute !important;
+            top: 50% !important;
+            left: 50% !important;
+            transform: translate(-50%, -50%) !important;
+            cursor: move !important;
+            user-select: none !important;
+        }
+
+        #editTypeModal .modal-header {
+            cursor: move !important;
+            -webkit-user-select: none !important;
+            -moz-user-select: none !important;
+            -ms-user-select: none !important;
+            user-select: none !important;
+        }
+
+        /* Indicateur visuel pour montrer que le modal peut être déplacé */
+        #editTypeModal .modal-header::before {
+            content: "⋮⋮" !important;
+            position: absolute !important;
+            left: 10px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            color: rgba(255, 255, 255, 0.7) !important;
+            font-size: 12px !important;
+            cursor: move !important;
+        }
     </style>
 </head>
 <body class="bg-gray-100 font-sans">
@@ -6712,8 +6805,115 @@
                         closeEditTypeModal();
                     }
                 });
+
+                // ✅ CORRECTION: Rendre le modal déplaçable
+                makeModalDraggable('editTypeModal');
             }
         });
+
+        /**
+         * ✅ CORRECTION: Fonction pour rendre un modal déplaçable
+         * @param {string} modalId - ID du modal à rendre déplaçable
+         */
+        function makeModalDraggable(modalId) {
+            const modal = document.getElementById(modalId);
+            const modalContent = modal ? modal.querySelector('.modal-content') : null;
+            
+            if (!modal || !modalContent) return;
+
+            let isDragging = false;
+            let currentX;
+            let currentY;
+            let initialX;
+            let initialY;
+            let xOffset = 0;
+            let yOffset = 0;
+
+            // Initialiser la position au centre
+            modalContent.style.left = '50%';
+            modalContent.style.top = '50%';
+            modalContent.style.transform = 'translate(-50%, -50%)';
+
+            // Démarrer le déplacement
+            modalContent.addEventListener('mousedown', dragStart);
+            modalContent.addEventListener('touchstart', dragStart);
+
+            // Déplacer le modal
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('touchmove', drag);
+
+            // Arrêter le déplacement
+            document.addEventListener('mouseup', dragEnd);
+            document.addEventListener('touchend', dragEnd);
+
+            function dragStart(e) {
+                initialX = e.clientX - xOffset;
+                initialY = e.clientY - yOffset;
+
+                // Vérifier si on clique sur l'en-tête du modal
+                if (e.target.closest('.modal-header')) {
+                    isDragging = true;
+                    modalContent.style.cursor = 'grabbing';
+                }
+            }
+
+            function drag(e) {
+                if (!isDragging) return;
+
+                e.preventDefault();
+                currentX = e.clientX - initialX;
+                currentY = e.clientY - initialY;
+
+                xOffset = currentX;
+                yOffset = currentY;
+
+                modalContent.style.left = '50%';
+                modalContent.style.top = '50%';
+                modalContent.style.transform = `translate(calc(-50% + ${xOffset}px), calc(-50% + ${yOffset}px))`;
+            }
+
+            function dragEnd() {
+                if (!isDragging) return;
+                
+                initialX = currentX;
+                initialY = currentY;
+                isDragging = false;
+                modalContent.style.cursor = 'grab';
+            }
+
+            // Ajouter un curseur grab par défaut
+            modalContent.style.cursor = 'grab';
+        }
+
+        /**
+         * ✅ CORRECTION: Fonction pour réinitialiser la position du modal
+         * @param {string} modalId - ID du modal
+         */
+        function resetModalPosition(modalId) {
+            const modal = document.getElementById(modalId);
+            const modalContent = modal ? modal.querySelector('.modal-content') : null;
+            
+            if (modalContent) {
+                modalContent.style.left = '50%';
+                modalContent.style.top = '50%';
+                modalContent.style.transform = 'translate(-50%, -50%)';
+                modalContent.style.cursor = 'grab';
+            }
+        }
+
+        // Réinitialiser la position du modal quand il s'ouvre
+        const originalOpenEditTypeModal = window.openEditTypeModal;
+        if (typeof originalOpenEditTypeModal === 'function') {
+            window.openEditTypeModal = function(type) {
+                // Appeler la fonction originale
+                originalOpenEditTypeModal(type);
+                
+                // Réinitialiser la position du modal après 100ms
+                setTimeout(() => {
+                    resetModalPosition('editTypeModal');
+                }, 100);
+            };
+        }
     </script>
 
     <!-- Modal Nouveau Type -->
