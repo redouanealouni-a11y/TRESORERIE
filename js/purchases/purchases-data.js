@@ -1213,6 +1213,14 @@ async function editType(typeId) {
         const type = data.data;
         console.log('✅ Type récupéré:', type);
         
+        // Vérifier la structure des données
+        console.log('🔍 Structure des données:');
+        console.log('  - type.id:', type.id);
+        console.log('  - type.nom:', type.nom);
+        console.log('  - type.description:', type.description);
+        console.log('  - type.nom (type):', typeof type.nom);
+        console.log('  - type.description (type):', typeof type.description);
+        
         // Fermer la notification de chargement
         showNotification('✅ Données chargées, ouverture du modal...', 'success');
         
@@ -1260,20 +1268,32 @@ function openEditTypeModal(type) {
     
     // Remplir les champs avec les données actuelles
     try {
+        console.log('📝 Début du pré-remplissage des champs');
+        
+        // ID du type
         typeIdField.value = type.id || '';
-        console.log('  ✓ ID:', type.id);
+        console.log('  ✓ ID assigné:', type.id, '→ champ:', typeIdField.value);
         
-        nomField.value = type.nom || '';
-        console.log('  ✓ Nom:', type.nom);
+        // Nom du type
+        const nomValue = type.nom || '';
+        nomField.value = nomValue;
+        console.log('  ✓ Nom assigné:', nomValue, '→ champ:', nomField.value);
         
-        descriptionField.value = type.description || '';
-        console.log('  ✓ Description:', type.description);
+        // Description
+        const descriptionValue = type.description || '';
+        descriptionField.value = descriptionValue;
+        console.log('  ✓ Description assignée:', descriptionValue, '→ champ:', descriptionField.value);
         
-        // Log du contenu des champs après assignment
+        // Log du contenu des champs après assignment avec vérification DOM
         console.log('🔍 État des champs après pré-remplissage:');
         console.log('  - editTypeId.value:', typeIdField.value);
-        console.log('  - editNomType.value:', nomField.value);
-        console.log('  - editDescriptionType.value:', descriptionField.value);
+        console.log('  - editNomType.value:', nomField.value, '|| longueur:', nomField.value.length);
+        console.log('  - editDescriptionType.value:', descriptionField.value, '|| longueur:', descriptionField.value.length);
+        
+        // Forcer une mise à jour des champs pour déclencher les événements
+        nomField.dispatchEvent(new Event('input', { bubbles: true }));
+        descriptionField.dispatchEvent(new Event('input', { bubbles: true }));
+        console.log('  ✓ Événements input déclenchés');
         
     } catch (error) {
         console.error('❌ Erreur lors du pré-remplissage:', error);
