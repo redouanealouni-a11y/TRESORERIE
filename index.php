@@ -1905,12 +1905,14 @@
 
         /* Modal Modification Type - Styles identiques au modal d'ajout */
         #editTypeModal .modal-content {
-            max-width: 1000px !important;
+            max-width: 1600px !important;
+            width: 95% !important;
             margin: 2% auto !important;
             background: white !important;
             border-radius: 12px !important;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
             overflow: hidden !important;
+            min-width: 1400px !important;
         }
 
         #editTypeModal .modal-header {
@@ -6910,7 +6912,7 @@
 
     <!-- Modal Modification Type - Structure identique au modal d'ajout -->
     <div id="editTypeModal">
-        <div class="modal-content">
+        <div class="modal-content" style="max-width: 1600px !important; width: 95% !important; min-width: 1400px !important; margin: 2% auto !important; border-radius: 12px !important; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;">
             <div class="modal-header">
                 <h3 class="modal-title">Modifier le Type</h3>
                 <button class="close-btn" onclick="closeEditTypeModal()">&times;</button>
