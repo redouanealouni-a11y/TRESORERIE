@@ -966,7 +966,7 @@ async function loadAchatsTypes() {
         
         // Charger les types depuis l'API (utilise fetch directement)
         try {
-            const response = await fetch('api/master_data.php');
+            const response = await fetch('./api/master_data.php');
             console.log('📋 Réponse API types:', response);
             
             if (!response.ok) {
@@ -1190,8 +1190,8 @@ async function editType(typeId) {
     
     try {
         // Récupérer les données actuelles du type
-        console.log('📡 Appel API: api/master_data.php?id=' + typeId);
-        const response = await fetch(`api/master_data.php?id=${typeId}`);
+        console.log('📡 Appel API: ./api/master_data.php?id=' + typeId);
+        const response = await fetch(`./api/master_data.php?id=${typeId}`);
         
         if (!response.ok) {
             throw new Error(`HTTP ${response.status}: ${response.statusText}`);

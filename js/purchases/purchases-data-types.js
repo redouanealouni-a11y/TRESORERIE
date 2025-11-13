@@ -28,7 +28,7 @@ async function loadAchatsTypes() {
 
     try {
         // Appel à l'API
-        const response = await fetch('api/master_data.php', {
+        const response = await fetch('./api/master_data.php', {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
