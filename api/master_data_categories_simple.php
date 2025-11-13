@@ -55,7 +55,8 @@ try {
     $method = $_SERVER['REQUEST_METHOD'];
     
     // 🔍 Debug: log des paramètres reçus
-    error_log("🔍 API catégories: method={$method}, action=" . ($_GET['action'] ?? 'null') . ", id=" . ($_GET['id'] ?? 'null'));
+    $inputDebug = json_decode(file_get_contents('php://input'), true);
+    error_log("🔍 API catégories: method={$method}, action=" . ($_GET['action'] ?? 'null') . ", id=" . ($_GET['id'] ?? 'null') . ", input=" . json_encode($inputDebug));
     
     // ✅ PRIORITÉ: Récupérer une catégorie par ID (si id est présent)
     if ($method === 'GET' && isset($_GET['id'])) {
@@ -265,8 +266,8 @@ try {
         ]);
     }
     
-    // ✅ PUT/PATCH - Mettre à jour une catégorie
-    elseif ($method === 'PUT' || $method === 'PATCH') {
+    // ✅ PUT/PATCH/POST - Mettre à jour une catégorie
+    elseif ($method === 'PUT' || $method === 'PATCH' || ($method === 'POST' && !empty($input['id']))) {
         $input = json_decode(file_get_contents('php://input'), true);
         
         if (json_last_error() !== JSON_ERROR_NONE) {
