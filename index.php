@@ -6294,138 +6294,22 @@
         </div>
     </div>
 
-    <!-- Modal Gestion Catégories - Version Corrigée -->
-    <div id="categorieModal" class="modal" style="display: none;">
-        <div class="modal-content" style="max-width: 800px; margin: 2% auto;">
-            <div class="modal-header">
-                <h2 style="font-size: 1.25rem !important;">
-                    <i class="fas fa-tag me-2"></i><span id="modal-categorie-title">Nouvelle Catégorie</span>
-                </h2>
-                <span class="modal-close" onclick="closeCategoryModal()" style="font-size: 24px;">&times;</span>
-            </div>
-            
-            <form id="form-categorie" class="p-6 space-y-6">
-                <input type="hidden" id="categorie-id" name="id">
-                
-                <!-- Informations principales -->
-                <div class="bg-gray-50 rounded-lg p-3">
-                    <h5 class="font-semibold text-gray-800 mb-3 flex items-center">
-                        <i class="fas fa-info-circle text-blue-600 mr-2"></i>Informations Principales
-                    </h5>
-                    
-                    <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-                        <div class="form-group">
-                            <label>Code <span class="text-red-500">*</span></label>
-                            <input type="text" class="form-control" id="categorie-code" name="code" required maxlength="20" placeholder="FOURNITURE">
-                            <p class="form-help text-xs">Code unique (max 20 caractères)</p>
-                        </div>
-                        
-                        <div class="form-group">
-                            <label>Nom <span class="text-red-500">*</span></label>
-                            <input type="text" class="form-control" id="categorie-nom" name="nom" required maxlength="100" placeholder="Fournitures">
-                        </div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label>Description</label>
-                        <textarea class="form-control" id="categorie-description" name="description" rows="2" placeholder="Description détaillée de la catégorie..."></textarea>
-                    </div>
-                </div>
-                
-                <!-- Apparence -->
-                <div style="background: #f8fafc; border-radius: 8px; padding: 1rem; margin: 1rem 0;">
-                    <h5 style="font-weight: 600; color: #1f2937; margin-bottom: 1rem; display: flex; align-items: center;">
-                        <i class="fas fa-palette text-purple-600 mr-2"></i>Apparence
-                    </h5>
-                    
-                    <!-- Sélecteur d'icônes -->
-                    <div style="margin-bottom: 0.5rem;">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Icône <span class="text-red-500">*</span></label>
-                        <div class="flex items-center space-x-3">
-                            <input type="hidden" id="categorie-icone" name="icone" value="fas fa-tag">
-                            <div id="selected-icon" class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center text-lg text-blue-600">
-                                <i class="fas fa-tag"></i>
-                            </div>
-                            <button type="button" onclick="openIconSelector()" class="px-3 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm">
-                                <i class="fas fa-search mr-1"></i>Choisir
-                            </button>
-                        </div>
-                    </div>
-                    
-                    <!-- Color picker -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Couleur principale</label>
-                        <div class="flex items-center space-x-3">
-                            <input type="color" id="categorie-couleur" name="couleur" value="#3B82F6" 
-                                   class="w-12 h-8 border border-gray-300 rounded cursor-pointer">
-                            <input type="text" id="couleur-hex" value="#3B82F6" 
-                                   class="flex-1 px-2 py-1.5 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
-                                   placeholder="#3B82F6">
-                        </div>
-                        <p class="text-xs text-gray-500 mt-0.5">Couleur utilisée pour l'affichage</p>
-                    </div>
-                </div>
-                
-                <!-- Configuration -->
-                <div class="bg-gray-50 rounded-lg p-3">
-                    <h5 class="font-semibold text-gray-800 mb-3 flex items-center">
-                        <i class="fas fa-cog text-green-600 mr-2"></i>Configuration
-                    </h5>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Ordre d'affichage</label>
-                            <input type="number" class="w-full px-2 py-1.5 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm" 
-                                   id="categorie-ordre" name="ordre_affichage" min="0" value="0">
-                            <p class="text-xs text-gray-500 mt-0.5">0 = premier, 1 = second, etc.</p>
-                        </div>
-                        
-                        <div class="flex items-center justify-center md:justify-end">
-                            <label class="flex items-center cursor-pointer">
-                                <input type="checkbox" id="categorie-actif" name="actif" checked class="sr-only">
-                                <div class="relative">
-                                    <div class="block bg-gray-300 w-12 h-6 rounded-full"></div>
-                                    <div class="dot absolute left-0.5 top-0.5 bg-white w-5 h-5 rounded-full transition transform"></div>
-                                </div>
-                                <span class="ml-2 text-sm font-medium text-gray-700">Actif</span>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Aperçu -->
-                <div style="background: #f8fafc; border-radius: 8px; padding: 0.75rem; margin: 0.75rem 0;">
-                    <h5 style="font-weight: 600; color: #1f2937; margin-bottom: 0.5rem; display: flex; align-items: center;">
-                        <i class="fas fa-eye text-orange-600 mr-2"></i>Aperçu
-                    </h5>
-                    <div id="categorie-preview" style="background: white; border: 2px dashed #d1d5db; border-radius: 8px; padding: 0.75rem;">
-                        <div style="display: flex; align-items: center; gap: 0.5rem;">
-                            <div id="preview-icon" style="width: 2rem; height: 2rem; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: white; background-color: #3B82F6;">
-                                <i class="fas fa-tag"></i>
-                            </div>
-                            <div>
-                                <div id="preview-nom" style="font-weight: 600; color: #1f2937; font-size: 0.9rem;">Nom de la catégorie</div>
-                                <div id="preview-description" style="font-size: 0.75rem; color: #6b7280;">Description de la catégorie</div>
-                            </div>
-                            <div style="margin-left: auto;">
-                                <span style="padding: 0.125rem 0.375rem; background: #dcfce7; color: #166534; font-size: 0.7rem; border-radius: 9999px;">Actif</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Boutons d'action -->
-                <div class="modal-footer">
-                    <button type="button" onclick="closeCategoryModal()" class="btn btn-secondary">
-                        <i class="fas fa-times mr-2"></i>Annuler
-                    </button>
-                    <button type="button" onclick="submitCategoryForm()" class="btn btn-primary">
-                        <i class="fas fa-save mr-2"></i>Enregistrer
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
+    <!-- ======================================================= -->
+    <!-- ANCIEN MODAL CATÉGORIES REMPLACÉ PAR LE NOUVEAU SYSTÈME -->
+    <!-- ======================================================= -->
+    <!-- Le système de gestion des catégories est maintenant      -->
+    <!-- géré par purchases-categories.js et les APIs master_data -->
+    <!-- avec idtype = 3                                           -->
+    <!--                                                           -->
+    <!-- Boutons d'action existants :                             -->
+    <!-- onclick="openCategoryModal()" → Fonction wrapper ci-dessous -->
+    <!--                                                           -->
+    <!-- Nouvelles APIs utilisées :                               -->
+    <!-- - api/master_data_categories.php (liste)                 -->
+    <!-- - api/master_data_categories_add.php (ajout)             -->
+    <!-- - api/master_data_categories_update.php (modif)          -->
+    <!-- - api/master_data_categories_delete.php (suppression)    -->
+    <!-- ======================================================= -->
 
     <!-- Modal Sélecteur d'icônes -->
     <div id="iconModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-60">
@@ -6503,6 +6387,7 @@
     <script src="js/purchases/purchases-navigation.js"></script>
     <script src="js/purchases/purchases-data.js"></script>
     <script src="js/purchases/purchases-save.js"></script>
+    <script src="js/purchases/purchases-categories.js"></script>
 
     <!-- JavaScript pour Bouton "Nouveau Type" -->
     <script>
@@ -6877,6 +6762,26 @@
                 }, 100);
             };
         }
+
+        // =======================================================
+        // FONCTION WRAPPER POUR L'ONGLET CATÉGORIES
+        // =======================================================
+        /**
+         * Fonction wrapper pour ouvrir le modal des catégories
+         * Cette fonction est appelée par les boutons "openCategoryModal()" 
+         * et délègue à openNouveauCategoryModal() du fichier purchases-categories.js
+         */
+        function openCategoryModal() {
+            console.log('🔧 Ouverture du modal catégories (wrapper)');
+            if (typeof openNouveauCategoryModal === 'function') {
+                openNouveauCategoryModal();
+            } else {
+                console.error('❌ Fonction openNouveauCategoryModal non trouvée');
+                alert('Erreur : Le système de catégories n\'est pas correctement chargé.');
+            }
+        }
+
+        // =======================================================
     </script>
 
     <!-- Modal Nouveau Type -->
