@@ -6708,7 +6708,7 @@
                 const nom = document.getElementById('editNomType').value.trim();
                 const description = document.getElementById('editDescriptionType').value.trim();
                 
-                const response = await fetch('api/master_data_update.php', {
+                const response = await fetch('./api/master_data_update.php', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
