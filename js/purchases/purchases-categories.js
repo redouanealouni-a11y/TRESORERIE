@@ -26,7 +26,7 @@ async function loadAchatsCategories() {
     
     try {
         // 🔧 CORRECTION : Utiliser l'API spécialisée pour les catégories (idtype = 3)
-        const response = await fetch('/TRESORERIE/api/master_data_categories_fixed.php');
+        const response = await fetch('./api/master_data_categories_simple.php');
         console.log('📋 Réponse API catégories:', response);
         
         if (!response.ok) {
@@ -172,7 +172,7 @@ async function createNewCategory(event) {
     submitBtn.disabled = true;
     
     try {
-        const response = await fetch('/TRESORERIE/api/master_data_categories_add_fixed.php', {
+        const response = await fetch('./api/master_data_categories_simple.php', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -273,7 +273,7 @@ async function updateCategory(event) {
     submitBtn.disabled = true;
     
     try {
-        const response = await fetch('/TRESORERIE/api/master_data_categories_update_fixed.php', {
+        const response = await fetch('./api/master_data_categories_simple.php', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -336,7 +336,7 @@ async function deleteCategory(id, nom) {
     }
     
     try {
-        const response = await fetch('/TRESORERIE/api/master_data_categories_delete.php', {
+        const response = await fetch('./api/master_data_categories_simple.php', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
