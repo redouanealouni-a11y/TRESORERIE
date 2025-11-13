@@ -66,17 +66,23 @@ try {
         $input = $_POST;
     }
     
-    // ✅ Validation du champ ID
-    $typeId = intval($input['id'] ?? 0);
+    // 🔧 CORRECTION : Traiter l'ID comme string (pas integer) pour les UUID
+    $typeId = trim($input['id'] ?? '');
     
-    if (empty($typeId) || $typeId <= 0) {
-        handleError('ID du type requis et valide', 400);
+    // ✅ Validation du champ ID - CORRIGÉE
+    if (empty($typeId)) {
+        handleError('ID du type requis', 400);
+    }
+    
+    // Validation basique d'un UUID (format regex simple)
+    if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $typeId)) {
+        handleError('Format d\'ID invalide (UUID attendu)', 400);
     }
     
     // ✅ Vérifier que le type existe et appartient bien à idtype = 1
     $existingType = $db->fetchOne(
         "SELECT id, nom, idtype FROM master_data WHERE id = ?",
-        [$typeId]
+        [$typeId]  // 🔧 CORRECTION : Utiliser l'UUID directement (string)
     );
     
     if (!$existingType) {
@@ -94,7 +100,7 @@ try {
         // ✅ Supprimer le type
         $stmt = $db->query(
             "DELETE FROM master_data WHERE id = ? AND idtype = 1",
-            [$typeId]
+            [$typeId]  // 🔧 CORRECTION : Utiliser l'UUID directement (string)
         );
         
         if ($stmt->rowCount() === 0) {
@@ -125,6 +131,13 @@ try {
 
 } catch (Exception $e) {
     error_log('Erreur API master_data_delete: ' . $e->getMessage());
-    handleError('Erreur serveur interne: ' . $e->getMessage(), 500);
+    
+    // ✅ MEILLEURE GESTION D'ERREUR : Messages JSON clairs
+    $errorMessage = 'Erreur serveur interne';
+    if (APP_DEBUG) {
+        $errorMessage = $e->getMessage();
+    }
+    
+    handleError($errorMessage, 500);
 }
 ?>

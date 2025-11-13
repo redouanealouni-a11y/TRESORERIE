@@ -1143,7 +1143,7 @@ async function deleteType(typeId, typeName) {
     }
     
     try {
-        const response = await fetch('api/master_data_delete.php', {
+        const response = await fetch('./api/master_data_delete.php', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
