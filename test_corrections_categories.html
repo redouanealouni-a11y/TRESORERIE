@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧪 TEST DES CORRECTIONS - Modification Catégories</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 p-6">
+    <div class="max-w-4xl mx-auto">
+        
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
+                <i class="fas fa-flask text-4xl text-blue-600"></i>
+            </div>
+            <h1 class="text-4xl font-bold text-gray-900 mb-2">
+                🧪 TEST DES CORRECTIONS
+            </h1>
+            <p class="text-gray-600 text-lg">Validation de la modification des catégories</p>
+        </div>
+
+        <!-- Test Results -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">📊 Résultats des Tests</h2>
+            
+            <!-- Console Output -->
+            <div class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm mb-6" style="height: 300px; overflow-y: auto;">
+                <div id="test-output">🔄 Tests en cours...</div>
+            </div>
+            
+            <!-- Test Controls -->
+            <div class="flex space-x-4">
+                <button onclick="runTests()" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                    <i class="fas fa-play mr-2"></i>
+                    Relancer les Tests
+                </button>
+                
+                <button onclick="clearOutput()" class="px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">
+                    <i class="fas fa-eraser mr-2"></i>
+                    Effacer
+                </button>
+            </div>
+        </div>
+
+        <!-- Expected Results -->
+        <div class="bg-green-50 border border-green-200 rounded-lg p-6">
+            <h3 class="text-lg font-bold text-green-800 mb-4 flex items-center">
+                <i class="fas fa-check-circle mr-2"></i>
+                Résultats Attendus
+            </h3>
+            <ul class="text-sm text-green-700 space-y-2">
+                <li>✅ Chargement des catégories réussi</li>
+                <li>✅ Création d'une nouvelle catégorie</li>
+                <li>✅ Modification d'une catégorie existante</li>
+                <li>✅ Suppression d'une catégorie test</li>
+                <li>✅ Aucun message d'erreur "Erreur serveur interne"</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const output = document.getElementById('test-output');
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'error' ? 'text-red-400' : type === 'success' ? 'text-green-400' : 'text-blue-400';
+            
+            output.innerHTML += `<div class="${color}">[${timestamp}] ${message}</div>`;
+            output.scrollTop = output.scrollHeight;
+        }
+        
+        function clearOutput() {
+            document.getElementById('test-output').innerHTML = '🔄 Tests prêts...';
+        }
+
+        async function runTests() {
+            log('🧪 Démarrage des tests de correction...', 'info');
+            
+            try {
+                // Test 1: Charger les catégories
+                log('📋 Test 1: Chargement des catégories...', 'info');
+                
+                const loadResponse = await fetch('api/master_data_categories_simple_v2.php');
+                const loadData = await loadResponse.json();
+                
+                if (loadData.success && loadData.data && loadData.data.length > 0) {
+                    log(`✅ Test 1 RÉUSSI: ${loadData.data.length} catégories chargées`, 'success');
+                    
+                    // Test 2: Créer une catégorie test
+                    log('📝 Test 2: Création d\'une catégorie test...', 'info');
+                    
+                    const testCategory = {
+                        nom: 'Catégorie Test ' + Date.now(),
+                        description: 'Catégorie créée pour les tests',
+                        code: 'TEST' + Math.random().toString(36).substr(2, 4).toUpperCase()
+                    };
+                    
+                    const createResponse = await fetch('api/master_data_categories_simple_v2.php', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(testCategory)
+                    });
+                    
+                    const createData = await createResponse.json();
+                    
+                    if (createData.success) {
+                        log(`✅ Test 2 RÉUSSI: Catégorie créée (ID: ${createData.data.id.substring(0, 8)}...)`, 'success');
+                        
+                        // Test 3: Modifier la catégorie créée
+                        log('✏️ Test 3: Modification de la catégorie...', 'info');
+                        
+                        const updateData = {
+                            id: createData.data.id,
+                            nom: createData.data.nom + ' (MODIFIÉE)',
+                            description: 'Catégorie modifiée pendant les tests'
+                        };
+                        
+                        const updateResponse = await fetch('api/master_data_categories_simple_v2.php', {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify(updateData)
+                        });
+                        
+                        const updateResult = await updateResponse.json();
+                        
+                        if (updateResult.success) {
+                            log('✅ Test 3 RÉUSSI: Modification effectuée sans erreur !', 'success');
+                            log('🎉 TOUTES LES CORRECTIONS FONCTIONNENT !', 'success');
+                        } else {
+                            log(`❌ Test 3 ÉCHEC: ${updateResult.error || updateResult.message}`, 'error');
+                        }
+                        
+                        // Test 4: Supprimer la catégorie test
+                        log('🗑️ Test 4: Suppression de la catégorie test...', 'info');
+                        
+                        const deleteResponse = await fetch(`api/master_data_categories_simple_v2.php?id=${createData.data.id}`, {
+                            method: 'DELETE'
+                        });
+                        
+                        const deleteData = await deleteResponse.json();
+                        
+                        if (deleteData.success) {
+                            log('✅ Test 4 RÉUSSI: Catégorie test supprimée', 'success');
+                        } else {
+                            log(`❌ Test 4 ÉCHEC: ${deleteData.error || deleteData.message}`, 'error');
+                        }
+                        
+                    } else {
+                        log(`❌ Test 2 ÉCHEC: ${createData.error || createData.message}`, 'error');
+                    }
+                    
+                } else {
+                    log(`❌ Test 1 ÉCHEC: ${loadData.error || 'Aucun résultat'}`, 'error');
+                }
+                
+            } catch (error) {
+                log(`💥 ERREUR FATALE: ${error.message}`, 'error');
+            }
+            
+            log('🏁 Tests terminés', 'info');
+        }
+
+        // Auto-run tests when page loads
+        window.addEventListener('load', function() {
+            setTimeout(runTests, 1000);
+        });
+    </script>
+</body>
+</html>

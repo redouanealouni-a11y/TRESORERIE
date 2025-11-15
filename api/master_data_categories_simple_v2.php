@@ -271,12 +271,23 @@ try {
             handleError('Le nom de la catégorie est requis', 400);
         }
         
-        // Validation UUID ou numérique
+        // Validation plus flexible des IDs
         $isValidUUID = preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $id);
         $isNumeric = is_numeric($id);
+        $isSimpleString = strlen($id) > 0 && !preg_match('/[^\w\-]/', $id);
         
-        if (!$isValidUUID && !$isNumeric) {
-            handleError('ID doit être un UUID valide ou un nombre', 400);
+        // Accepter l'ID si c'est un UUID, un nombre, ou une chaîne simple valide
+        // Si ce n'est pas un format standard, on vérifiera qu'il existe dans la base
+        if (!$isValidUUID && !$isNumeric && !$isSimpleString) {
+            // Vérifier dans la base si cet ID existe pour éviter les erreurs de validation
+            $existsCheck = $db->fetchOne(
+                "SELECT id FROM master_data WHERE id = ? AND idtype = 3", 
+                [$id]
+            );
+            
+            if (!$existsCheck) {
+                handleError('ID de catégorie non trouvé dans la base de données', 404);
+            }
         }
         
         // Vérifier que la catégorie existe et est de type 3 (catégorie)
@@ -312,10 +323,19 @@ try {
         
         $query = "UPDATE master_data SET " . implode(', ', $updateFields) . " WHERE id = ? AND idtype = 3";
         
-        $result = $db->execute($query, $updateValues);
-        
-        if (!$result) {
-            handleError('Erreur lors de la modification de la catégorie', 500);
+        try {
+            $affectedRows = $db->execute($query, $updateValues);
+            
+            if ($affectedRows === 0) {
+                handleError('Aucune catégorie trouvée avec cet ID ou modification impossible (0 lignes affectées)', 404);
+            }
+            
+            if ($affectedRows < 0) {
+                handleError('Erreur lors de la modification de la catégorie', 500);
+            }
+            
+        } catch (Exception $e) {
+            handleError('Erreur de base de données lors de la modification : ' . $e->getMessage(), 500);
         }
         
         // Récupérer la catégorie modifiée
