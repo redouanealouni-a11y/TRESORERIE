@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 TEST COMPLET - Ajout Nouvelle Catégorie</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 p-6">
+    <div class="max-w-6xl mx-auto">
+        
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
+                <i class="fas fa-plus-circle text-4xl text-green-600"></i>
+            </div>
+            <h1 class="text-4xl font-bold text-gray-900 mb-2">
+                🚀 TEST AJOUT NOUVELLE CATÉGORIE
+            </h1>
+            <p class="text-gray-600 text-lg">Validation complète de l'ajout de catégories dans master_data</p>
+        </div>
+
+        <!-- Interface Test -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">🧪 Test Interactif</h2>
+            
+            <!-- Boutons de test -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <button onclick="testAjoutRapide()" class="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                    <i class="fas fa-plus mr-2"></i>Ajout Rapide
+                </button>
+                
+                <button onclick="testAjoutComplet()" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                    <i class="fas fa-cogs mr-2"></i>Test Complet
+                </button>
+                
+                <button onclick="testInterfaceReelle()" class="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
+                    <i class="fas fa-desktop mr-2"></i>Test Interface
+                </button>
+            </div>
+            
+            <!-- Simulation du formulaire d'ajout -->
+            <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                <h3 class="text-lg font-bold mb-4">📝 Simulation Ajout Catégorie</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nom *</label>
+                        <input type="text" id="testNom" class="w-full px-3 py-2 border border-gray-300 rounded-md" 
+                               placeholder="Ex: Fournitures Bureau" value="Fournitures Bureau Test">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                        <input type="text" id="testDescription" class="w-full px-3 py-2 border border-gray-300 rounded-md" 
+                               placeholder="Ex: Achats de fournitures de bureau" value="Achats de fournitures de bureau">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Code</label>
+                        <input type="text" id="testCode" class="w-full px-3 py-2 border border-gray-300 rounded-md" 
+                               placeholder="Ex: FOURN_BUREAU" value="FOURN_BUREAU">
+                    </div>
+                </div>
+                <button onclick="ajouterCategorieTest()" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                    <i class="fas fa-save mr-2"></i>Ajouter la Catégorie
+                </button>
+            </div>
+            
+            <!-- Résultats -->
+            <div class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm" style="height: 400px; overflow-y: auto;">
+                <div id="test-output">🚀 Test d'ajout prêt...</div>
+            </div>
+            
+            <div class="flex space-x-4 mt-6">
+                <button onclick="clearOutput()" class="px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">
+                    <i class="fas fa-eraser mr-2"></i>Effacer
+                </button>
+                
+                <button onclick="actualiserCategories()" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                    <i class="fas fa-sync-alt mr-2"></i>Actualiser Liste
+                </button>
+            </div>
+        </div>
+
+        <!-- Vérifications -->
+        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6 mb-8">
+            <h3 class="text-lg font-bold text-yellow-800 mb-4 flex items-center">
+                <i class="fas fa-check-double mr-2"></i>
+                Vérifications Importantes
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-yellow-700">
+                <div>
+                    <h4 class="font-bold mb-2">✅ Points à Vérifier</h4>
+                    <ul class="space-y-1">
+                        <li>• Table : master_data</li>
+                        <li>• idtype = 3 (catégories)</li>
+                        <li>• Code fonctionne avec ou sans valeur</li>
+                        <li>• UUID auto-généré</li>
+                        <li>• Messages de succès clairs</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-2">🔧 Éléments d'Interface</h4>
+                    <ul class="space-y-1">
+                        <li>• Bouton "Nouvelle Catégorie" visible</li>
+                        <li>• Modal s'ouvre correctement</li>
+                        <li>• Formulaire pré-rempli vide</li>
+                        <li>• Validation des champs</li>
+                        <li>• Actualisation automatique</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="bg-green-50 border border-green-200 rounded-lg p-6">
+            <h3 class="text-lg font-bold text-green-800 mb-4 flex items-center">
+                <i class="fas fa-rocket mr-2"></i>
+                Comment Tester
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-green-700">
+                <div class="bg-white rounded p-4">
+                    <h4 class="font-bold mb-2">1. Test Automatique</h4>
+                    <p>Cliquez sur "Test Complet" pour tester toutes les opérations</p>
+                </div>
+                <div class="bg-white rounded p-4">
+                    <h4 class="font-bold mb-2">2. Test Manuel</h4>
+                    <p>Utilisez le formulaire simulé ci-dessus</p>
+                </div>
+                <div class="bg-white rounded p-4">
+                    <h4 class="font-bold mb-2">3. Test Interface</h4>
+                    <p>Ouvrez votre page catégories et testez le bouton</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let testCategoryCounter = 0;
+
+        function log(message, type = 'info') {
+            const output = document.getElementById('test-output');
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'error' ? 'text-red-400' : type === 'success' ? 'text-green-400' : 'text-blue-400';
+            
+            output.innerHTML += `<div class="${color}">[${timestamp}] ${message}</div>`;
+            output.scrollTop = output.scrollHeight;
+        }
+        
+        function clearOutput() {
+            document.getElementById('test-output').innerHTML = '🚀 Test d\'ajout prêt...';
+        }
+
+        async function ajouterCategorieTest() {
+            const nom = document.getElementById('testNom').value.trim();
+            const description = document.getElementById('testDescription').value.trim();
+            const code = document.getElementById('testCode').value.trim();
+            
+            if (!nom) {
+                log('❌ ERREUR: Le nom est requis', 'error');
+                return;
+            }
+            
+            log(`📝 Ajout de la catégorie "${nom}"...`, 'info');
+            
+            try {
+                const response = await fetch('api/master_data_categories_simple_v2.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        nom: nom,
+                        description: description,
+                        code: code
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    log(`✅ Catégorie "${nom}" créée avec succès !`, 'success');
+                    log(`   📊 ID: ${data.data.id.substring(0, 8)}...`, 'success');
+                    log(`   🏷️  Code: ${data.data.code || '(vide)'}`, 'success');
+                    log(`   📅 Créée le: ${data.data.created_at}`, 'success');
+                    
+                    // Vérifier que c'est bien dans la table master_data avec idtype = 3
+                    setTimeout(() => {
+                        actualiserCategories();
+                    }, 1000);
+                    
+                } else {
+                    log(`❌ ERREUR: ${data.error || data.message}`, 'error');
+                }
+                
+            } catch (error) {
+                log(`💥 ERREUR RÉSEAU: ${error.message}`, 'error');
+            }
+        }
+
+        async function testAjoutRapide() {
+            log('🚀 Test d\'ajout rapide en cours...', 'info');
+            
+            const nom = `Catégorie Test ${++testCategoryCounter} ${Date.now()}`;
+            
+            try {
+                const response = await fetch('api/master_data_categories_simple_v2.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nom: nom,
+                        description: 'Test rapide d\'ajout',
+                        code: 'TEST_' + Date.now()
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    log(`✅ Ajout rapide réussi: ${nom}`, 'success');
+                    log(`   📊 ID généré: ${data.data.id.substring(0, 8)}...`, 'success');
+                    log(`   🏷️  Code: ${data.data.code}`, 'success');
+                } else {
+                    log(`❌ Échec ajout rapide: ${data.error}`, 'error');
+                }
+                
+            } catch (error) {
+                log(`💥 Erreur ajout rapide: ${error.message}`, 'error');
+            }
+        }
+
+        async function testAjoutComplet() {
+            log('🔄 Test complet de l\'ajout de catégories...', 'info');
+            
+            // Test 1: Chargement
+            log('📋 Test 1: Chargement des catégories...', 'info');
+            try {
+                const loadResponse = await fetch('api/master_data_categories_simple_v2.php');
+                const loadData = await loadResponse.json();
+                
+                if (loadData.success) {
+                    log(`✅ ${loadData.data.length} catégories existantes`, 'success');
+                } else {
+                    log(`❌ Échec chargement: ${loadData.error}`, 'error');
+                    return;
+                }
+            } catch (error) {
+                log(`💥 Erreur chargement: ${error.message}`, 'error');
+                return;
+            }
+            
+            // Test 2: Ajout avec toutes les données
+            log('📝 Test 2: Ajout avec code complet...', 'info');
+            const nomComplet = `Test Complet ${Date.now()}`;
+            const codeComplet = 'COMP_' + Math.random().toString(36).substr(2, 6).toUpperCase();
+            
+            try {
+                const response = await fetch('api/master_data_categories_simple_v2.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nom: nomComplet,
+                        description: 'Test avec code et description',
+                        code: codeComplet
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    log(`✅ Ajout avec code réussi: ${data.data.nom}`, 'success');
+                    log(`   📊 ID: ${data.data.id}`, 'success');
+                    log(`   🏷️  Code: ${data.data.code}`, 'success');
+                    
+                    // Test 3: Vérification que c'est bien dans la base
+                    log('🔍 Test 3: Vérification dans la base...', 'info');
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                    
+                    const verifyResponse = await fetch('api/master_data_categories_simple_v2.php');
+                    const verifyData = await verifyResponse.json();
+                    
+                    if (verifyData.success) {
+                        const nouvelle = verifyData.data.find(cat => cat.id === data.data.id);
+                        if (nouvelle) {
+                            log(`✅ Vérification réussie dans la base`, 'success');
+                            log(`   📋 Table: master_data`, 'success');
+                            log(`   🏷️  Type: idtype = ${nouvelle.idtype}`, 'success');
+                            log(`   🔑 UUID généré: ${nouvelle.id.substring(0, 8)}...`, 'success');
+                        } else {
+                            log(`⚠️  Catégorie non trouvée après création`, 'error');
+                        }
+                    }
+                    
+                } else {
+                    log(`❌ Échec ajout complet: ${data.error}`, 'error');
+                }
+                
+            } catch (error) {
+                log(`💥 Erreur test complet: ${error.message}`, 'error');
+            }
+            
+            log('🏁 Test complet terminé', 'info');
+        }
+
+        async function testInterfaceReelle() {
+            log('🖥️  Test de l\'interface réelle...', 'info');
+            log('💡 Instructions:', 'info');
+            log('1. Ouvrez votre page catégories dans un autre onglet', 'info');
+            log('2. Vérifiez que le bouton "Nouvelle Catégorie" est visible', 'info');
+            log('3. Cliquez dessus pour ouvrir le modal', 'info');
+            log('4. Remplissez le formulaire et soumettez', 'info');
+            log('5. Vérifiez que la catégorie apparaît dans la liste', 'info');
+            
+            log('📱 Test également via console (F12):', 'info');
+            log('  if (typeof openNouveauCategoryModal === "function") {', 'info');
+            log('    openNouveauCategoryModal();', 'info');
+            log('  }', 'info');
+        }
+
+        async function actualiserCategories() {
+            log('🔄 Actualisation de la liste des catégories...', 'info');
+            
+            try {
+                const response = await fetch('api/master_data_categories_simple_v2.php');
+                const data = await response.json();
+                
+                if (data.success) {
+                    log(`📊 ${data.data.length} catégories dans master_data (idtype=3)`, 'success');
+                    
+                    // Afficher les dernières catégories
+                    const dernieres = data.data.slice(-3);
+                    dernieres.forEach(cat => {
+                        log(`   📁 ${cat.nom} - Code: ${cat.code || '(vide)'}`, 'info');
+                    });
+                    
+                } else {
+                    log(`❌ Erreur récupération: ${data.error}`, 'error');
+                }
+                
+            } catch (error) {
+                log(`💥 Erreur actualisation: ${error.message}`, 'error');
+            }
+        }
+
+        // Auto-run test au chargement
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                log('🚀 Système d\'ajout prêt !', 'success');
+                log('📋 Utilisez les boutons ci-dessus pour tester', 'info');
+                actualiserCategories();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
