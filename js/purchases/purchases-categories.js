@@ -70,14 +70,14 @@ async function loadAchatsCategories() {
         
         // 🔧 Message d'information pour l'utilisateur
         let infoMessage = `
-            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+            <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
                 <div class="flex items-center">
-                    <i class="fas fa-info-circle text-blue-600 mr-3"></i>
+                    <i class="fas fa-check-circle text-green-600 mr-3"></i>
                     <div>
-                        <h3 class="text-sm font-medium text-blue-800">Catégories en cours de développement</h3>
-                        <p class="text-sm text-blue-700 mt-1">
-                            ✅ Les <strong>${categories.length} catégories</strong> se chargent parfaitement !<br>
-                            📛 Les fonctionnalités de modification, ajout et suppression seront bientôt disponibles.
+                        <h3 class="text-sm font-medium text-green-800">✅ Catégories fonctionnelles !</h3>
+                        <p class="text-sm text-green-700 mt-1">
+                            ✅ <strong>${categories.length} catégories</strong> chargées avec succès !<br>
+                            🔧 Vous pouvez maintenant <strong>créer</strong>, <strong>modifier</strong> et <strong>supprimer</strong> des catégories.
                         </p>
                     </div>
                 </div>
@@ -106,11 +106,21 @@ async function loadAchatsCategories() {
                                 <h4 class="text-lg font-semibold text-gray-900 truncate">${category.nom}</h4>
                             </div>
                             <div class="text-right">
-                                <div class="text-xs text-gray-500 mb-1">🔧 En développement</div>
-                                <div class="text-xs text-gray-400">
+                                <div class="text-xs text-gray-400 mb-2">
                                     <span class="inline-block px-2 py-1 bg-gray-100 rounded text-xs">
                                         ID: ${category.code}
                                     </span>
+                                </div>
+                                <!-- 🔥 NOUVEAUX BOUTONS -->
+                                <div class="flex space-x-2">
+                                    <button onclick="openEditCategoryModal('${category.id}', '${category.nom.replace(/'/g, "\\'")}', '${(category.description || '').replace(/'/g, "\\'")}')" 
+                                            class="px-3 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
+                                        <i class="fas fa-edit mr-1"></i>Modifier
+                                    </button>
+                                    <button onclick="deleteCategory('${category.id}', '${category.nom.replace(/'/g, "\\'")}')" 
+                                            class="px-3 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-700 transition-colors">
+                                        <i class="fas fa-trash mr-1"></i>Supprimer
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -271,9 +281,7 @@ function showNouveauCategoryMessage(message, type) {
 // =============================================================================
 
 function openEditCategoryModal(id, nom, description) {
-    // 🚧 FONCTION TEMPORAIREMENT DÉSACTIVÉE
-    showEditCategoryMessage('Fonctionnalité de modification en cours de développement. Revenez bientôt !', 'info');
-    return;
+    console.log('✏️ Ouverture du modal de modification de catégorie:', nom);
     
     // Créer le modal s'il n'existe pas
     let modal = document.getElementById('editCategoryModal');
@@ -286,10 +294,16 @@ function openEditCategoryModal(id, nom, description) {
     document.getElementById('editCategoryId').value = id;
     document.getElementById('editNomCategory').value = nom;
     document.getElementById('editDescriptionCategory').value = description || '';
+    document.getElementById('editCodeCategory').value = ''; // Ajouter si nécessaire
     
     // Afficher le modal
     modal.classList.remove('hidden');
     document.body.classList.add('overflow-hidden');
+    
+    // Focus sur le premier champ
+    setTimeout(() => {
+        document.getElementById('editNomCategory').focus();
+    }, 100);
 }
 
 function closeEditCategoryModal() {
@@ -319,7 +333,7 @@ async function updateCategory(event) {
     
     try {
         const response = await fetch('api/master_data_categories_simple_v2.php', {
-            method: 'POST',
+            method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
             },
@@ -473,14 +487,113 @@ function createNouveauCategoryModal() {
     return modal;
 }
 
+function createEditCategoryModal() {
+    console.log('✏️ Création du modal de modification de catégorie');
+    
+    // Créer l'élément modal
+    const modal = document.createElement('div');
+    modal.id = 'editCategoryModal';
+    modal.className = 'fixed inset-0 z-50 hidden';
+    modal.style.background = 'rgba(0, 0, 0, 0.75)';
+    modal.style.backdropFilter = 'blur(4px)';
+    
+    // Contenu du modal
+    modal.innerHTML = `
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-auto transform transition-all" style="animation: modalSlideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
+                
+                <!-- Header -->
+                <div class="flex justify-between items-center p-6 border-b border-gray-200">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-edit text-blue-600"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900">Modifier la Catégorie</h3>
+                    </div>
+                    <button onclick="closeEditCategoryModal()" class="text-gray-400 hover:text-gray-600 text-xl">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <!-- Formulaire -->
+                <form id="editCategoryForm" onsubmit="updateCategory(event)" class="p-6">
+                    
+                    <!-- Message de feedback -->
+                    <div id="editCategoryMessage" class="hidden mb-4"></div>
+                    
+                    <!-- ID caché -->
+                    <input type="hidden" id="editCategoryId">
+                    
+                    <!-- Champ Nom -->
+                    <div class="mb-4">
+                        <label for="editNomCategory" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-tag mr-2"></i>Nom de la catégorie *
+                        </label>
+                        <input type="text" id="editNomCategory" required
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
+                               placeholder="Ex: Fournitures de bureau">
+                    </div>
+                    
+                    <!-- Champ Description -->
+                    <div class="mb-4">
+                        <label for="editDescriptionCategory" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-align-left mr-2"></i>Description
+                        </label>
+                        <textarea id="editDescriptionCategory" rows="3"
+                                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all resize-none"
+                                  placeholder="Description de la catégorie..."></textarea>
+                    </div>
+                    
+                    <!-- Champ Code -->
+                    <div class="mb-6">
+                        <label for="editCodeCategory" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-code mr-2"></i>Code
+                        </label>
+                        <input type="text" id="editCodeCategory"
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
+                               placeholder="Ex: FOURN_BUREAU">
+                    </div>
+                    
+                    <!-- Boutons -->
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" onclick="closeEditCategoryModal()" 
+                                class="px-4 py-2 text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
+                            Annuler
+                        </button>
+                        <button type="submit" id="submitEditCategoryBtn"
+                                class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                            <i class="fas fa-save mr-2"></i>Enregistrer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- CSS pour l'animation -->
+        <style>
+            @keyframes modalSlideIn {
+                from { opacity: 0; transform: translateY(-20px) scale(0.95); }
+                to { opacity: 1; transform: translateY(0) scale(1); }
+            }
+        </style>
+    `;
+    
+    // Fermer en cliquant à l'extérieur
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            closeEditCategoryModal();
+        }
+    });
+    
+    return modal;
+}
+
 // =============================================================================
 // FONCTION SUPPRESSION CATÉGORIE
 // =============================================================================
 
 async function deleteCategory(id, nom) {
-    // 🚧 FONCTION TEMPORAIREMENT DÉSACTIVÉE
-    alert('Fonctionnalité de suppression en cours de développement. Revenez bientôt !');
-    return;
+    console.log('🗑️ Suppression de la catégorie:', nom);
     
     if (!confirm(`Êtes-vous sûr de vouloir supprimer la catégorie "${nom}" ?\n\nCette action est irréversible.`)) {
         return;
@@ -488,7 +601,7 @@ async function deleteCategory(id, nom) {
     
     try {
         const response = await fetch('api/master_data_categories_simple_v2.php', {
-            method: 'POST',
+            method: 'DELETE',
             headers: {
                 'Content-Type': 'application/json',
             },

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔧 TEST RAPIDE - Boutons Catégories Corrigés</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .category-card { 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+        }
+        .category-card:hover { 
+            transform: translateY(-4px); 
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); 
+        }
+    </style>
+</head>
+<body class="bg-gray-50 p-6">
+    <div class="max-w-6xl mx-auto">
+        
+        <!-- Header Principal -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-900 mb-2">
+                ✅ Catégories - Version Corrigée
+            </h1>
+            <p class="text-gray-600 text-lg">Avec les vrais boutons Modifier et Supprimer !</p>
+        </div>
+
+        <!-- Container Principal -->
+        <div class="bg-white rounded-2xl shadow-xl p-8">
+            
+            <!-- Header avec bouton d'ajout -->
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-900">Catégories d'Achats</h2>
+                    <p class="text-gray-600 mt-2">Gestion complète des catégories</p>
+                </div>
+                
+                <!-- 🔥 BOUTON NOUVELLE CATÉGORIE -->
+                <div class="flex space-x-3">
+                    <button onclick="loadAchatsCategories()" class="px-4 py-2 text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
+                        <i class="fas fa-sync-alt mr-2"></i>Actualiser
+                    </button>
+                    
+                    <button onclick="openNouveauCategoryModal()" class="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-all duration-200 font-medium shadow-lg hover:shadow-xl transform hover:scale-105">
+                        <i class="fas fa-plus mr-2"></i>
+                        Nouvelle Catégorie
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Container des catégories -->
+            <div id="categories-container">
+                <div class="text-center py-12">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
+                    <p class="text-gray-600">Chargement des catégories...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 rounded-lg p-6 mt-8">
+            <h2 class="text-xl font-semibold mb-4 flex items-center">
+                <i class="fas fa-check-circle text-green-600 mr-2"></i>
+                Corrections Appliquées
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white rounded-lg p-4 border border-gray-200">
+                    <h3 class="font-medium text-gray-800 mb-2">✅ Ajouté :</h3>
+                    <ul class="text-sm text-gray-600 space-y-1">
+                        <li>• Bouton "Nouvelle Catégorie" vert</li>
+                        <li>• Boutons "Modifier" bleu sur chaque carte</li>
+                        <li>• Boutons "Supprimer" rouge sur chaque carte</li>
+                        <li>• Message de succès au lieu d'erreur</li>
+                    </ul>
+                </div>
+                
+                <div class="bg-white rounded-lg p-4 border border-gray-200">
+                    <h3 class="font-medium text-gray-800 mb-2">🔧 Supprimé :</h3>
+                    <ul class="text-sm text-gray-600 space-y-1">
+                        <li>• Badge "🔧 En développement"</li>
+                        <li>• Message "en cours de développement"</li>
+                        <li>• Fonctionnalités désactivées</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="bg-green-50 border border-green-200 rounded p-3 mt-4">
+                <p class="text-sm text-green-700">
+                    <i class="fas fa-rocket mr-2"></i>
+                    <strong>Maintenant vous pouvez :</strong> Créer, modifier et supprimer des catégories !
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/purchases/purchases-categories.js"></script>
+    
+    <script>
+        // Test automatique au démarrage
+        window.addEventListener('load', function() {
+            console.log('🚀 Test version corrigée des catégories');
+            loadAchatsCategories();
+        });
+    </script>
+</body>
+</html>

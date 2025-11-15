@@ -250,9 +250,144 @@ try {
         ]);
     }
     
+    // ✅ PHASE 2.2: Ajout support pour PUT/PATCH - MODIFICATION DE CATÉGORIES
+    elseif ($method === 'PUT' || ($method === 'POST' && isset($_GET['action']) && $_GET['action'] === 'update')) {
+        // Modification d'une catégorie par ID
+        $input = json_decode(file_get_contents('php://input'), true);
+        
+        if (!$input || empty($input['id'])) {
+            handleError('ID de la catégorie requis pour la modification', 400);
+        }
+        
+        $id = trim($input['id']);
+        $nom = trim($input['nom'] ?? '');
+        $description = trim($input['description'] ?? '');
+        $code = trim($input['code'] ?? '');
+        $couleur = trim($input['couleur'] ?? '#10B981');
+        $actif = $input['actif'] ?? true;
+        $ordre_affichage = (int)($input['ordre_affichage'] ?? 0);
+        
+        if (empty($nom)) {
+            handleError('Le nom de la catégorie est requis', 400);
+        }
+        
+        // Validation UUID ou numérique
+        $isValidUUID = preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $id);
+        $isNumeric = is_numeric($id);
+        
+        if (!$isValidUUID && !$isNumeric) {
+            handleError('ID doit être un UUID valide ou un nombre', 400);
+        }
+        
+        // Vérifier que la catégorie existe et est de type 3 (catégorie)
+        $existingCategory = $db->fetchOne(
+            "SELECT id, nom FROM master_data WHERE id = ? AND idtype = 3", 
+            [$id]
+        );
+        
+        if (!$existingCategory) {
+            handleError('Catégorie non trouvée ou type incorrect', 404);
+        }
+        
+        // Mettre à jour la catégorie
+        $updateData = [
+            'nom' => $nom,
+            'description' => $description,
+            'code' => $code,
+            'couleur' => $couleur,
+            'actif' => $actif ? 1 : 0,
+            'ordre_affichage' => $ordre_affichage,
+            'updated_at' => date('Y-m-d H:i:s')
+        ];
+        
+        $updateFields = [];
+        $updateValues = [];
+        
+        foreach ($updateData as $field => $value) {
+            $updateFields[] = "$field = ?";
+            $updateValues[] = $value;
+        }
+        
+        $updateValues[] = $id; // Pour la clause WHERE
+        
+        $query = "UPDATE master_data SET " . implode(', ', $updateFields) . " WHERE id = ? AND idtype = 3";
+        
+        $result = $db->execute($query, $updateValues);
+        
+        if (!$result) {
+            handleError('Erreur lors de la modification de la catégorie', 500);
+        }
+        
+        // Récupérer la catégorie modifiée
+        $categorieModifiee = $db->fetchOne("SELECT * FROM master_data WHERE id = ?", [$id]);
+        
+        $formatted_categorie = [
+            'id' => $categorieModifiee['id'],
+            'idtype' => (int)$categorieModifiee['idtype'],
+            'code' => $categorieModifiee['code'] ?: '',
+            'nom' => $categorieModifiee['nom'] ?: '',
+            'description' => $categorieModifiee['description'] ?: '',
+            'couleur' => $categorieModifiee['couleur'] ?: '#10B981',
+            'actif' => (bool)($categorieModifiee['actif'] ?? true),
+            'ordre_affichage' => (int)($categorieModifiee['ordre_affichage'] ?? 0),
+            'created_at' => $categorieModifiee['created_at'],
+            'updated_at' => $categorieModifiee['updated_at'],
+            'solde' => (float)($categorieModifiee['solde'] ?: 0.00)
+        ];
+        
+        jsonResponse([
+            'success' => true,
+            'message' => 'Catégorie modifiée avec succès',
+            'data' => $formatted_categorie
+        ]);
+    }
+    
+    // ✅ PHASE 2.3: Ajout support pour DELETE - SUPPRESSION DE CATÉGORIES
+    elseif ($method === 'DELETE') {
+        // Suppression d'une catégorie par ID
+        $input = json_decode(file_get_contents('php://input'), true);
+        
+        if (!$input || empty($input['id'])) {
+            handleError('ID de la catégorie requis pour la suppression', 400);
+        }
+        
+        $id = trim($input['id']);
+        
+        // Validation UUID ou numérique
+        $isValidUUID = preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $id);
+        $isNumeric = is_numeric($id);
+        
+        if (!$isValidUUID && !$isNumeric) {
+            handleError('ID doit être un UUID valide ou un nombre', 400);
+        }
+        
+        // Vérifier que la catégorie existe et est de type 3 (catégorie)
+        $categorie = $db->fetchOne(
+            "SELECT id, nom FROM master_data WHERE id = ? AND idtype = 3", 
+            [$id]
+        );
+        
+        if (!$categorie) {
+            handleError('Catégorie non trouvée ou type incorrect', 404);
+        }
+        
+        // Supprimer la catégorie
+        $result = $db->execute("DELETE FROM master_data WHERE id = ? AND idtype = 3", [$id]);
+        
+        if (!$result) {
+            handleError('Erreur lors de la suppression de la catégorie', 500);
+        }
+        
+        jsonResponse([
+            'success' => true,
+            'message' => 'Catégorie "' . $categorie['nom'] . '" supprimée avec succès',
+            'deleted_id' => $id
+        ]);
+    }
+    
     // 🚫 SIMPLE: Pas d'autres opérations pour l'instant (comme les types)
     else {
-        handleError('Action non supportée. Utilisez GET pour récupérer les catégories ou POST pour en créer une', 405);
+        handleError('Action non supportée. Utilisez GET pour récupérer, POST pour créer, PUT pour modifier, DELETE pour supprimer', 405);
     }
 
 } catch (Exception $e) {
