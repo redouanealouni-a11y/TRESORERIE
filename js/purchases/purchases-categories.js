@@ -162,9 +162,7 @@ async function loadAchatsCategories() {
 // =============================================================================
 
 function openNouveauCategoryModal() {
-    // 🚧 FONCTION TEMPORAIREMENT DÉSACTIVÉE
-    showNouveauCategoryMessage('Fonctionnalité de création en cours de développement. Revenez bientôt !', 'info');
-    return;
+    console.log('🚀 Ouverture du modal de création de catégorie');
     
     // Créer le modal s'il n'existe pas
     let modal = document.getElementById('nouveauCategoryModal');
@@ -175,11 +173,17 @@ function openNouveauCategoryModal() {
     
     // Réinitialiser le formulaire
     const form = document.getElementById('nouveauCategoryForm');
-    form.reset();
+    if (form) form.reset();
     
     // Afficher le modal
     modal.classList.remove('hidden');
     document.body.classList.add('overflow-hidden');
+    
+    // Focus sur le premier champ
+    setTimeout(() => {
+        const nomInput = document.getElementById('nomCategory');
+        if (nomInput) nomInput.focus();
+    }, 100);
 }
 
 function closeNouveauCategoryModal() {
@@ -195,6 +199,7 @@ async function createNewCategory(event) {
     
     const nom = document.getElementById('nomCategory').value.trim();
     const description = document.getElementById('descriptionCategory').value.trim();
+    const code = document.getElementById('codeCategory').value.trim();
     
     if (!nom) {
         showNouveauCategoryMessage('Le nom de la catégorie est requis', 'error');
@@ -214,7 +219,8 @@ async function createNewCategory(event) {
             },
             body: JSON.stringify({
                 nom: nom,
-                description: description
+                description: description,
+                code: code
             })
         });
         
@@ -363,6 +369,108 @@ function showEditCategoryMessage(message, type) {
             }, 5000);
         }
     }
+}
+
+// =============================================================================
+// FONCTIONS DE CRÉATION DU MODAL
+// =============================================================================
+
+function createNouveauCategoryModal() {
+    console.log('🎨 Création du modal d\'ajout de catégorie');
+    
+    // Créer l'élément modal
+    const modal = document.createElement('div');
+    modal.id = 'nouveauCategoryModal';
+    modal.className = 'fixed inset-0 z-50 hidden';
+    modal.style.background = 'rgba(0, 0, 0, 0.75)';
+    modal.style.backdropFilter = 'blur(4px)';
+    
+    // Contenu du modal
+    modal.innerHTML = `
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-auto transform transition-all" style="animation: modalSlideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
+                
+                <!-- Header -->
+                <div class="flex justify-between items-center p-6 border-b border-gray-200">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-plus text-green-600"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900">Nouvelle Catégorie</h3>
+                    </div>
+                    <button onclick="closeNouveauCategoryModal()" class="text-gray-400 hover:text-gray-600 text-xl">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <!-- Formulaire -->
+                <form id="nouveauCategoryForm" onsubmit="createNewCategory(event)" class="p-6">
+                    
+                    <!-- Message de feedback -->
+                    <div id="nouveauCategoryMessage" class="hidden mb-4"></div>
+                    
+                    <!-- Champ Nom -->
+                    <div class="mb-4">
+                        <label for="nomCategory" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-tag mr-2"></i>Nom de la catégorie *
+                        </label>
+                        <input type="text" id="nomCategory" required
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
+                               placeholder="Ex: Fournitures de bureau">
+                    </div>
+                    
+                    <!-- Champ Description -->
+                    <div class="mb-4">
+                        <label for="descriptionCategory" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-align-left mr-2"></i>Description
+                        </label>
+                        <textarea id="descriptionCategory" rows="3"
+                                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all resize-none"
+                                  placeholder="Description optionnelle de la catégorie..."></textarea>
+                    </div>
+                    
+                    <!-- Champ Code -->
+                    <div class="mb-6">
+                        <label for="codeCategory" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-code mr-2"></i>Code (optionnel)
+                        </label>
+                        <input type="text" id="codeCategory"
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
+                               placeholder="Ex: FOURN_BUREAU">
+                    </div>
+                    
+                    <!-- Boutons -->
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" onclick="closeNouveauCategoryModal()" 
+                                class="px-4 py-2 text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
+                            Annuler
+                        </button>
+                        <button type="submit" id="submitCategoryBtn"
+                                class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium">
+                            <i class="fas fa-plus mr-2"></i>Créer la Catégorie
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- CSS pour l'animation -->
+        <style>
+            @keyframes modalSlideIn {
+                from { opacity: 0; transform: translateY(-20px) scale(0.95); }
+                to { opacity: 1; transform: translateY(0) scale(1); }
+            }
+        </style>
+    `;
+    
+    // Fermer en cliquant à l'extérieur
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            closeNouveauCategoryModal();
+        }
+    });
+    
+    return modal;
 }
 
 // =============================================================================

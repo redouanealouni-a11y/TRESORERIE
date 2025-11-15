@@ -169,9 +169,90 @@ try {
         ]);
     }
     
+    // ✅ PHASE 2: Ajout support pour CREATE (POST) - NOUVELLES CATÉGORIES
+    elseif ($method === 'POST' && (!isset($_GET['action']) || $_GET['action'] === null)) {
+        // Vérifier si c'est une création (pas d'ID fourni) ou une modification (ID fourni)
+        $input = json_decode(file_get_contents('php://input'), true);
+        
+        if (!$input) {
+            handleError('Données JSON invalides', 400);
+        }
+        
+        $nom = trim($input['nom'] ?? '');
+        $description = trim($input['description'] ?? '');
+        $code = trim($input['code'] ?? '');
+        $couleur = trim($input['couleur'] ?? '#10B981');
+        $actif = $input['actif'] ?? true;
+        $ordre_affichage = (int)($input['ordre_affichage'] ?? 0);
+        
+        if (empty($nom)) {
+            handleError('Le nom de la catégorie est requis', 400);
+        }
+        
+        // Générer un UUID pour la nouvelle catégorie
+        $uuid = sprintf(
+            '%08s-%04s-%04s-%04s-%08s',
+            bin2hex(random_bytes(4)),
+            bin2hex(random_bytes(2)),
+            bin2hex(random_bytes(2)),
+            bin2hex(random_bytes(2)),
+            bin2hex(random_bytes(4))
+        );
+        
+        // Préparer les données d'insertion
+        $insertData = [
+            'id' => $uuid,
+            'idtype' => 3, // Catégories
+            'code' => $code,
+            'nom' => $nom,
+            'description' => $description,
+            'couleur' => $couleur,
+            'actif' => $actif ? 1 : 0,
+            'ordre_affichage' => $ordre_affichage,
+            'solde' => 0.00,
+            'created_at' => date('Y-m-d H:i:s'),
+            'updated_at' => date('Y-m-d H:i:s')
+        ];
+        
+        // Exécuter l'insertion
+        $insertFields = array_keys($insertData);
+        $placeholders = array_map(function($field) { return ':' . $field; }, $insertFields);
+        
+        $query = "INSERT INTO master_data (" . implode(', ', $insertFields) . ") VALUES (" . implode(', ', $placeholders) . ")";
+        
+        $result = $db->execute($query, $insertData);
+        
+        if (!$result) {
+            handleError('Erreur lors de la création de la catégorie', 500);
+        }
+        
+        // Récupérer la catégorie créée
+        $categorieCree = $db->fetchOne("SELECT * FROM master_data WHERE id = ?", [$uuid]);
+        
+        $formatted_categorie = [
+            'id' => $categorieCree['id'],
+            'idtype' => (int)$categorieCree['idtype'],
+            'code' => $categorieCree['code'] ?: '',
+            'nom' => $categorieCree['nom'] ?: '',
+            'description' => $categorieCree['description'] ?: '',
+            'couleur' => $categorieCree['couleur'] ?: '#10B981',
+            'actif' => (bool)($categorieCree['actif'] ?? true),
+            'ordre_affichage' => (int)($categorieCree['ordre_affichage'] ?? 0),
+            'created_at' => $categorieCree['created_at'],
+            'updated_at' => $categorieCree['updated_at'],
+            'solde' => (float)($categorieCree['solde'] ?: 0.00)
+        ];
+        
+        jsonResponse([
+            'success' => true,
+            'message' => 'Catégorie créée avec succès',
+            'data' => $formatted_categorie
+        ]);
+    }
+    
     // 🚫 SIMPLE: Pas d'autres opérations pour l'instant (comme les types)
     else {
-        handleError('Action non supportée. Utilisez GET pour récupérer les catégories', 405);
+        handleError('Action non supportée. Utilisez GET pour récupérer les catégories ou POST pour en créer une', 405);
     }
 
 } catch (Exception $e) {
