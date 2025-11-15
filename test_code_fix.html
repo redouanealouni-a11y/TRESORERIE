@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧪 TEST - PROBLÈME CODE RÉSOLU</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 p-6">
+    <div class="max-w-4xl mx-auto">
+        
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-yellow-100 rounded-full mb-4">
+                <i class="fas fa-bug text-4xl text-yellow-600"></i>
+            </div>
+            <h1 class="text-4xl font-bold text-gray-900 mb-2">
+                🐛 PROBLÈME CODE RÉSOLU
+            </h1>
+            <p class="text-gray-600 text-lg">Validation de la correction du champ code</p>
+        </div>
+
+        <!-- Problème Identifié -->
+        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6 mb-8">
+            <h3 class="text-lg font-bold text-yellow-800 mb-4 flex items-center">
+                <i class="fas fa-exclamation-triangle mr-2"></i>
+                Problème Identifié
+            </h3>
+            <div class="text-sm text-yellow-700 space-y-2">
+                <p><strong>Symptôme :</strong> "Sauf le code de catégorie est vide, accepte la modification"</p>
+                <p><strong>Cause :</strong> Le JavaScript ne récupérait PAS la valeur du champ "code" lors de la modification</p>
+                <p><strong>Effet :</strong> Code vide = modification accepts | Code non-vide = erreur</p>
+            </div>
+        </div>
+
+        <!-- Test Results -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">📊 Résultats du Test Code</h2>
+            
+            <!-- Console Output -->
+            <div class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm mb-6" style="height: 250px; overflow-y: auto;">
+                <div id="test-output">🔄 Test du code en cours...</div>
+            </div>
+            
+            <!-- Test Controls -->
+            <div class="flex space-x-4">
+                <button onclick="testCodeField()" class="px-6 py-3 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors">
+                    <i class="fas fa-code mr-2"></i>
+                    Tester le Code
+                </button>
+                
+                <button onclick="testAllScenarios()" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                    <i class="fas fa-cogs mr-2"></i>
+                    Test Complet
+                </button>
+                
+                <button onclick="clearOutput()" class="px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">
+                    <i class="fas fa-eraser mr-2"></i>
+                    Effacer
+                </button>
+            </div>
+        </div>
+
+        <!-- Correction Details -->
+        <div class="bg-green-50 border border-green-200 rounded-lg p-6">
+            <h3 class="text-lg font-bold text-green-800 mb-4 flex items-center">
+                <i class="fas fa-check-circle mr-2"></i>
+                Corrections Appliquées
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-green-700">
+                <div>
+                    <h4 class="font-bold mb-2">🔧 JavaScript (purchases-categories.js)</h4>
+                    <ul class="space-y-1">
+                        <li>✅ Récupération du champ code dans updateCategory()</li>
+                        <li>✅ Envoi du code dans la requête JSON</li>
+                        <li>✅ Passage du code dans openEditCategoryModal()</li>
+                        <li>✅ Valeur du code pré-remplie dans le modal</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-2">💾 API (master_data_categories_simple_v2.php)</h4>
+                    <ul class="space-y-1">
+                        <li>✅ Validation plus flexible des IDs</li>
+                        <li>✅ Gestion du code vide ou non-vide</li>
+                        <li>✅ Messages d'erreur améliorés</li>
+                        <li>✅ Mise à jour du champ code dans UPDATE</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const output = document.getElementById('test-output');
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'error' ? 'text-red-400' : type === 'success' ? 'text-green-400' : 'text-blue-400';
+            
+            output.innerHTML += `<div class="${color}">[${timestamp}] ${message}</div>`;
+            output.scrollTop = output.scrollHeight;
+        }
+        
+        function clearOutput() {
+            document.getElementById('test-output').innerHTML = '🔄 Test du code prêt...';
+        }
+
+        async function testCodeField() {
+            log('🔍 TEST DU CHAMP CODE - Vérification que le code est maintenant envoyé', 'info');
+            
+            try {
+                // 1. Charger les catégories
+                log('📋 Chargement des catégories...', 'info');
+                const loadResponse = await fetch('api/master_data_categories_simple_v2.php');
+                const loadData = await loadResponse.json();
+                
+                if (loadData.success && loadData.data.length > 0) {
+                    log(`✅ ${loadData.data.length} catégories trouvées`, 'success');
+                    
+                    // 2. Tester modification avec code vide
+                    log('📝 Test 1: Modification avec code vide...', 'info');
+                    const category = loadData.data[0];
+                    
+                    const emptyCodeData = {
+                        id: category.id,
+                        nom: category.nom + ' (TEST CODE VIDE)',
+                        description: 'Test avec code vide',
+                        code: '' // Code vide
+                    };
+                    
+                    const emptyResponse = await fetch('api/master_data_categories_simple_v2.php', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(emptyCodeData)
+                    });
+                    
+                    const emptyResult = await emptyResponse.json();
+                    
+                    if (emptyResult.success) {
+                        log('✅ Code vide: Modification ACCEPTÉE', 'success');
+                    } else {
+                        log(`❌ Code vide: ${emptyResult.error}`, 'error');
+                    }
+                    
+                    // 3. Tester modification avec code non-vide
+                    log('📝 Test 2: Modification avec code non-vide...', 'info');
+                    const codeData = {
+                        id: category.id,
+                        nom: category.nom + ' (TEST CODE PLEIN)',
+                        description: 'Test avec code complet',
+                        code: 'CODE_' + Math.random().toString(36).substr(2, 6).toUpperCase()
+                    };
+                    
+                    const codeResponse = await fetch('api/master_data_categories_simple_v2.php', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(codeData)
+                    });
+                    
+                    const codeResult = await codeResponse.json();
+                    
+                    if (codeResult.success) {
+                        log(`✅ Code "${codeData.code}": Modification ACCEPTÉE`, 'success');
+                        log('🎉 PROBLÈME RÉSOLU - Les deux cas fonctionnent !', 'success');
+                    } else {
+                        log(`❌ Code "${codeData.code}": ${codeResult.error}`, 'error');
+                    }
+                    
+                } else {
+                    log('❌ Aucune catégorie trouvée', 'error');
+                }
+                
+            } catch (error) {
+                log(`💥 ERREUR: ${error.message}`, 'error');
+            }
+        }
+
+        async function testAllScenarios() {
+            log('🚀 TEST COMPLET - Toutes les opérations avec code', 'info');
+            await testCodeField();
+            
+            log('📝 Test 3: Création avec code...', 'info');
+            try {
+                const newData = {
+                    nom: 'Test création avec code',
+                    description: 'Catégorie créée pour tester',
+                    code: 'TEST_' + Date.now()
+                };
+                
+                const createResponse = await fetch('api/master_data_categories_simple_v2.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newData)
+                });
+                
+                const createResult = await createResponse.json();
+                
+                if (createResult.success) {
+                    log('✅ Création avec code ACCEPTÉE', 'success');
+                    
+                    // Supprimer la catégorie test
+                    const deleteResponse = await fetch(`api/master_data_categories_simple_v2.php?id=${createResult.data.id}`, {
+                        method: 'DELETE'
+                    });
+                    
+                    const deleteResult = await deleteResponse.json();
+                    
+                    if (deleteResult.success) {
+                        log('✅ Suppression test réussie', 'success');
+                    }
+                } else {
+                    log(`❌ Création échouée: ${createResult.error}`, 'error');
+                }
+                
+            } catch (error) {
+                log(`💥 Erreur test création: ${error.message}`, 'error');
+            }
+            
+            log('🏁 Test complet terminé', 'info');
+        }
+
+        // Auto-run basic test
+        window.addEventListener('load', function() {
+            setTimeout(testCodeField, 1000);
+        });
+    </script>
+</body>
+</html>

@@ -113,7 +113,7 @@ async function loadAchatsCategories() {
                                 </div>
                                 <!-- 🔥 NOUVEAUX BOUTONS -->
                                 <div class="flex space-x-2">
-                                    <button onclick="openEditCategoryModal('${category.id}', '${category.nom.replace(/'/g, "\\'")}', '${(category.description || '').replace(/'/g, "\\'")}')" 
+                                    <button onclick="openEditCategoryModal('${category.id}', '${category.nom.replace(/'/g, "\\'")}', '${(category.description || '').replace(/'/g, "\\'")}', '${(category.code || '').replace(/'/g, "\\'")}')" 
                                             class="px-3 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
                                         <i class="fas fa-edit mr-1"></i>Modifier
                                     </button>
@@ -280,7 +280,7 @@ function showNouveauCategoryMessage(message, type) {
 // FONCTIONS MODAL ÉDITION CATÉGORIE
 // =============================================================================
 
-function openEditCategoryModal(id, nom, description) {
+function openEditCategoryModal(id, nom, description, code = '') {
     console.log('✏️ Ouverture du modal de modification de catégorie:', nom);
     
     // Créer le modal s'il n'existe pas
@@ -294,7 +294,8 @@ function openEditCategoryModal(id, nom, description) {
     document.getElementById('editCategoryId').value = id;
     document.getElementById('editNomCategory').value = nom;
     document.getElementById('editDescriptionCategory').value = description || '';
-    document.getElementById('editCodeCategory').value = ''; // Ajouter si nécessaire
+    document.getElementById('editCodeCategory').value = code || ''; // ✅ Utiliser le code existant ou vide
+    console.log('✏️ Modal de modification ouvert pour:', nom, '(ID:', id, ')');
     
     // Afficher le modal
     modal.classList.remove('hidden');
@@ -320,6 +321,7 @@ async function updateCategory(event) {
     const id = document.getElementById('editCategoryId').value;
     const nom = document.getElementById('editNomCategory').value.trim();
     const description = document.getElementById('editDescriptionCategory').value.trim();
+    const code = document.getElementById('editCodeCategory').value.trim(); // ✅ Récupérer le code
     
     if (!id || !nom) {
         showEditCategoryMessage('ID et nom de la catégorie sont requis', 'error');
@@ -340,7 +342,8 @@ async function updateCategory(event) {
             body: JSON.stringify({
                 id: id,
                 nom: nom,
-                description: description
+                description: description,
+                code: code // ✅ Inclure le code dans la requête
             })
         });
         
