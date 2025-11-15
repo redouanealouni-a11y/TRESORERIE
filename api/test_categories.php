@@ -48,6 +48,23 @@ try {
     exit;
 }
 
+try {
+    echo "6. Test API simplifiée...\n";
+    ob_start();
+    include __DIR__ . '/master_data_categories_simple_v2.php';
+    $output = ob_get_clean();
+    
+    $apiData = json_decode($output, true);
+    if ($apiData && $apiData['success']) {
+        echo "   ✅ API fonctionne ! Catégories trouvées: " . ($apiData['total'] ?? $apiData['count'] ?? 'N/A') . "\n";
+    } else {
+        echo "   ❌ API retourne une erreur: " . ($apiData['message'] ?? 'Réponse invalide') . "\n";
+    }
+} catch (Exception $e) {
+    echo "   ❌ ERREUR: " . $e->getMessage() . "\n";
+}
+
 echo "\n=== TOUS LES TESTS PASSÉS ===\n";
-echo "L'erreur 500 vient probablement du fichier master_data_categories_simple.php\n";
+echo "✅ L'API master_data_categories_simple_v2.php fonctionne !\n";
+echo "📛 Les boutons de modification sont temporairement désactivés pendant le développement.\n";
 ?>

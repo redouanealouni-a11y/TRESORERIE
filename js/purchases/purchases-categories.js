@@ -8,6 +8,27 @@
 // FONCTION DE CHARGEMENT DES CATÉGORIES
 // =============================================================================
 
+// 🔧 FONCTION POUR DÉSACTIVER LES BOUTONS DE MODIFICATION (TEMPORAIREMENT)
+function disableCategoryButtons() {
+    console.log('📛 Désactivation temporaire des boutons catégories');
+    
+    // Désactiver tous les boutons d'édition
+    const editButtons = document.querySelectorAll('.edit-category-btn, [onclick*="editCategory"]');
+    editButtons.forEach(btn => {
+        btn.disabled = true;
+        btn.title = 'Fonctionnalité en cours de développement';
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+    });
+    
+    // Désactiver le bouton d'ajout
+    const addBtn = document.getElementById('addCategoryBtn');
+    if (addBtn) {
+        addBtn.disabled = true;
+        addBtn.title = 'Fonctionnalité en cours de développement';
+        addBtn.classList.add('opacity-50', 'cursor-not-allowed');
+    }
+}
+
 async function loadAchatsCategories() {
     const categoriesContainer = document.getElementById('achats-categories-content');
     
@@ -53,6 +74,9 @@ async function loadAchatsCategories() {
                     </button>
                 </div>
             `;
+            
+            // 🔧 DÉSACTIVER LES BOUTONS TEMPORAIREMENT
+            disableCategoryButtons();
             return;
         }
         
@@ -111,6 +135,9 @@ async function loadAchatsCategories() {
         
         console.log(`✅ ${categories.length} catégories chargées avec succès`);
         
+        // 🔧 DÉSACTIVER LES BOUTONS TEMPORAIREMENT (API EN DÉVELOPPEMENT)
+        disableCategoryButtons();
+        
     } catch (error) {
         console.error('Erreur lors du chargement des catégories:', error);
         categoriesContainer.innerHTML = `
@@ -131,6 +158,10 @@ async function loadAchatsCategories() {
 // =============================================================================
 
 function openNouveauCategoryModal() {
+    // 🚧 FONCTION TEMPORAIREMENT DÉSACTIVÉE
+    showNouveauCategoryMessage('Fonctionnalité de création en cours de développement. Revenez bientôt !', 'info');
+    return;
+    
     // Créer le modal s'il n'existe pas
     let modal = document.getElementById('nouveauCategoryModal');
     if (!modal) {
@@ -230,6 +261,10 @@ function showNouveauCategoryMessage(message, type) {
 // =============================================================================
 
 function openEditCategoryModal(id, nom, description) {
+    // 🚧 FONCTION TEMPORAIREMENT DÉSACTIVÉE
+    showEditCategoryMessage('Fonctionnalité de modification en cours de développement. Revenez bientôt !', 'info');
+    return;
+    
     // Créer le modal s'il n'existe pas
     let modal = document.getElementById('editCategoryModal');
     if (!modal) {
@@ -331,6 +366,10 @@ function showEditCategoryMessage(message, type) {
 // =============================================================================
 
 async function deleteCategory(id, nom) {
+    // 🚧 FONCTION TEMPORAIREMENT DÉSACTIVÉE
+    alert('Fonctionnalité de suppression en cours de développement. Revenez bientôt !');
+    return;
+    
     if (!confirm(`Êtes-vous sûr de vouloir supprimer la catégorie "${nom}" ?\n\nCette action est irréversible.`)) {
         return;
     }

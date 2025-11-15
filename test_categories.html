@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test API Catégories</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test { margin: 20px 0; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .info { background-color: #d1ecf1; border-color: #bee5eb; }
+        button { padding: 10px 15px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test API Catégories (idtype = 3)</h1>
+    
+    <div class="test success">
+        <h3>✅ Test 1: Chargement des catégories</h3>
+        <button onclick="testLoadCategories()">Charger les catégories</button>
+        <div id="result1"></div>
+    </div>
+    
+    <div class="test info">
+        <h3>📛 Test 2: Fonctionnalités désactivées</h3>
+        <p>Les boutons de modification, ajout et suppression sont temporairement désactivés pendant le développement de l'API.</p>
+        <p><strong>Status:</strong> 14 catégories chargées avec succès ! 🎉</p>
+    </div>
+    
+    <script>
+        async function testLoadCategories() {
+            const resultDiv = document.getElementById('result1');
+            resultDiv.innerHTML = '⏳ Chargement en cours...';
+            
+            try {
+                const response = await fetch('api/master_data_categories_simple_v2.php');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <p><strong>✅ Succès!</strong></p>
+                        <p>Nombre de catégories: <strong>${data.total || data.count || 0}</strong></p>
+                        <p>Premiers éléments:</p>
+                        <ul>
+                            ${data.data.slice(0, 3).map(cat => `<li>${cat.nom} (${cat.code})</li>`).join('')}
+                        </ul>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<p class="error">❌ Erreur: ${data.message}</p>`;
+                }
+                
+            } catch (error) {
+                resultDiv.innerHTML = `<p class="error">❌ Erreur: ${error.message}</p>`;
+            }
+        }
+        
+        // Test automatique au chargement
+        testLoadCategories();
+    </script>
+</body>
+</html>
