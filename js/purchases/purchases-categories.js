@@ -8,25 +8,11 @@
 // FONCTION DE CHARGEMENT DES CATÉGORIES
 // =============================================================================
 
-// 🔧 FONCTION POUR DÉSACTIVER LES BOUTONS DE MODIFICATION (TEMPORAIREMENT)
+// ✅ FONCTION SIMPLIFIÉE - Les boutons sont déjà supprimés du HTML
 function disableCategoryButtons() {
-    console.log('📛 Désactivation temporaire des boutons catégories');
-    
-    // Désactiver tous les boutons d'édition
-    const editButtons = document.querySelectorAll('.edit-category-btn, [onclick*="editCategory"]');
-    editButtons.forEach(btn => {
-        btn.disabled = true;
-        btn.title = 'Fonctionnalité en cours de développement';
-        btn.classList.add('opacity-50', 'cursor-not-allowed');
-    });
-    
-    // Désactiver le bouton d'ajout
-    const addBtn = document.getElementById('addCategoryBtn');
-    if (addBtn) {
-        addBtn.disabled = true;
-        addBtn.title = 'Fonctionnalité en cours de développement';
-        addBtn.classList.add('opacity-50', 'cursor-not-allowed');
-    }
+    console.log('✅ Boutons catégories supprimés temporairement du HTML pendant le développement');
+    // Cette fonction est conservée pour la compatibilité mais ne fait plus rien
+    // car les boutons ont été remplacés par des messages informatifs
 }
 
 async function loadAchatsCategories() {
@@ -65,13 +51,15 @@ async function loadAchatsCategories() {
         if (categories.length === 0) {
             // Affichage vide
             categoriesContainer.innerHTML = `
-                <div class="text-center py-12">
-                    <i class="fas fa-tags text-4xl text-gray-400 mb-4"></i>
-                    <h3 class="text-lg font-medium text-gray-900 mb-2">Aucune catégorie configurée</h3>
-                    <p class="text-gray-500 mb-4">Ajoutez votre première catégorie d'achat</p>
-                    <button onclick="openNouveauCategoryModal()" class="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
-                        <i class="fas fa-plus mr-2"></i>Créer votre première catégorie
-                    </button>
+                <div class="bg-amber-50 border border-amber-200 rounded-lg p-6 mb-6">
+                    <div class="flex items-center justify-center">
+                        <i class="fas fa-tags text-4xl text-amber-400 mb-4"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-amber-800 mb-2 text-center">Aucune catégorie configurée</h3>
+                    <p class="text-amber-700 text-center mb-4">
+                        🔧 Les fonctionnalités d'ajout seront bientôt disponibles.
+                        <br>Les catégories (idtype = 3) sont en cours de développement.
+                    </p>
                 </div>
             `;
             
@@ -80,8 +68,24 @@ async function loadAchatsCategories() {
             return;
         }
         
+        // 🔧 Message d'information pour l'utilisateur
+        let infoMessage = `
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+                <div class="flex items-center">
+                    <i class="fas fa-info-circle text-blue-600 mr-3"></i>
+                    <div>
+                        <h3 class="text-sm font-medium text-blue-800">Catégories en cours de développement</h3>
+                        <p class="text-sm text-blue-700 mt-1">
+                            ✅ Les <strong>${categories.length} catégories</strong> se chargent parfaitement !<br>
+                            📛 Les fonctionnalités de modification, ajout et suppression seront bientôt disponibles.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        `;
+        
         // Générer le HTML des cartes catégories
-        let categoriesHtml = `
+        let categoriesHtml = infoMessage + `
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         `;
         
@@ -101,13 +105,13 @@ async function loadAchatsCategories() {
                                 <div class="w-3 h-3 rounded-full mr-3" style="background-color: ${couleur}"></div>
                                 <h4 class="text-lg font-semibold text-gray-900 truncate">${category.nom}</h4>
                             </div>
-                            <div class="flex space-x-2">
-                                <button onclick="openEditCategoryModal('${category.id}', '${category.nom}', '${category.description || ''}')" class="text-blue-600 hover:text-blue-800 p-1 rounded" title="Modifier">
-                                    <i class="fas fa-edit text-sm"></i>
-                                </button>
-                                <button onclick="deleteCategory('${category.id}', '${category.nom}')" class="text-red-600 hover:text-red-800 p-1 rounded" title="Supprimer">
-                                    <i class="fas fa-trash text-sm"></i>
-                                </button>
+                            <div class="text-right">
+                                <div class="text-xs text-gray-500 mb-1">🔧 En développement</div>
+                                <div class="text-xs text-gray-400">
+                                    <span class="inline-block px-2 py-1 bg-gray-100 rounded text-xs">
+                                        ID: ${category.code}
+                                    </span>
+                                </div>
                             </div>
                         </div>
                         
@@ -422,89 +426,7 @@ function showCategoryMessage(message, type) {
 }
 
 // =============================================================================
-// FONCTIONS DE CRÉATION DES MODALS
-// =============================================================================
-
-function createNouveauCategoryModal() {
-    const modal = document.createElement('div');
-    modal.id = 'nouveauCategoryModal';
-    modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden';
-    
-    modal.innerHTML = `
-        <div class="bg-white rounded-lg p-6 w-full max-w-md mx-4">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-semibold">Créer une nouvelle catégorie</h3>
-                <button onclick="closeNouveauCategoryModal()" class="text-gray-400 hover:text-gray-600">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-            
-            <div id="nouveauCategoryMessage" class="hidden mb-4"></div>
-            
-            <form id="nouveauCategoryForm" onsubmit="createNewCategory(event)">
-                <div class="mb-4">
-                    <label for="nomCategory" class="block text-sm font-medium text-gray-700 mb-1">Nom de la catégorie *</label>
-                    <input type="text" id="nomCategory" name="nom" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" required maxlength="255" placeholder="Ex: Fournitures de bureau">
-                </div>
-                
-                <div class="mb-4">
-                    <label for="descriptionCategory" class="block text-sm font-medium text-gray-700 mb-1">Description</label>
-                    <textarea id="descriptionCategory" name="description" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" maxlength="1000" placeholder="Description optionnelle de la catégorie"></textarea>
-                </div>
-                
-                <div class="flex justify-end space-x-3">
-                    <button type="button" onclick="closeNouveauCategoryModal()" class="px-4 py-2 text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">Annuler</button>
-                    <button type="submit" id="submitCategoryBtn" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">Créer la catégorie</button>
-                </div>
-            </form>
-        </div>
-    `;
-    
-    return modal;
-}
-
-function createEditCategoryModal() {
-    const modal = document.createElement('div');
-    modal.id = 'editCategoryModal';
-    modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden';
-    
-    modal.innerHTML = `
-        <div class="bg-white rounded-lg p-6 w-full max-w-md mx-4">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-semibold">Modifier la catégorie</h3>
-                <button onclick="closeEditCategoryModal()" class="text-gray-400 hover:text-gray-600">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-            
-            <div id="editCategoryMessage" class="hidden mb-4"></div>
-            
-            <form id="editCategoryForm" onsubmit="updateCategory(event)">
-                <input type="hidden" id="editCategoryId" name="id">
-                
-                <div class="mb-4">
-                    <label for="editNomCategory" class="block text-sm font-medium text-gray-700 mb-1">Nom de la catégorie *</label>
-                    <input type="text" id="editNomCategory" name="nom" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" required maxlength="255">
-                </div>
-                
-                <div class="mb-4">
-                    <label for="editDescriptionCategory" class="block text-sm font-medium text-gray-700 mb-1">Description</label>
-                    <textarea id="editDescriptionCategory" name="description" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" maxlength="1000"></textarea>
-                </div>
-                
-                <div class="flex justify-end space-x-3">
-                    <button type="button" onclick="closeEditCategoryModal()" class="px-4 py-2 text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">Annuler</button>
-                    <button type="submit" id="submitEditCategoryBtn" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">Enregistrer</button>
-                </div>
-            </form>
-        </div>
-    `;
-    
-    return modal;
-}
-
-// =============================================================================
-// INITIALISATION
+// INITIALISATION SIMPLIFIÉE
 // =============================================================================
 
 // Charger les catégories quand la page est prête
@@ -525,4 +447,4 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
-console.log('✅ Script catégories chargé - idtype = 3');
+console.log('✅ Script catégories chargé - idtype = 3 (Version simplifiée: GET seulement)');
